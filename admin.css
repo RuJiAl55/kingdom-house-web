@@ -1,0 +1,17 @@
+body.adm{padding-bottom:60px}
+.ah{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,9,7,.95);z-index:10;flex-wrap:wrap}
+#who{color:var(--mute);font-size:.85rem}
+.mini{background:none;border:1px solid var(--gold);color:var(--gold2);padding:8px 14px;border-radius:99px;cursor:pointer;font:600 .8rem var(--sans)}
+.mini:hover{background:var(--gold);color:#1a1205}
+.atabs{display:flex;gap:8px;margin:24px 0;flex-wrap:wrap}.atabs .tab{background:none;border:1px solid var(--line);color:var(--mute);padding:10px 20px;border-radius:99px;cursor:pointer;font:500 .9rem var(--sans)}.atabs .tab.on{background:var(--gold);color:#1a1205;border-color:var(--gold);font-weight:600}
+.toolbar{display:flex;gap:12px;margin-bottom:18px}.toolbar input{flex:1}
+.acat{margin-bottom:34px}.acat h3{color:var(--gold2);display:flex;gap:14px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.arow{display:grid;grid-template-columns:minmax(160px,1fr) 110px auto auto auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.arow.dim{opacity:.55}.arow details{grid-column:1/-1}.arow summary{cursor:pointer;color:var(--gold);font-size:.85rem}
+.arow details label{margin-top:12px}.pr{display:flex;align-items:center;gap:6px;margin:0;text-transform:none;font-size:1rem;letter-spacing:0;color:var(--ivory)}
+.sw{display:flex;align-items:center;gap:8px;margin:0;text-transform:none;letter-spacing:0;font-size:.85rem;color:var(--ivory);cursor:pointer}.sw input{width:auto}
+.ph-row{display:flex;gap:14px;align-items:center}.ph-row img{width:70px;height:70px;object-fit:cover;border-radius:8px}
+.hrow{padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}.hrow small{color:var(--mute);display:block;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:#1f3a22;color:#dff5df;border:1px solid #3d7a44;padding:14px 22px;border-radius:12px;opacity:0;transition:.3s;z-index:99;max-width:90vw}
+.toast.bad{background:#3a1f1f;color:#f5dfdf;border-color:#7a3d3d}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.arow{grid-template-columns:1fr 1fr}.arow .f-name{grid-column:1/-1}}

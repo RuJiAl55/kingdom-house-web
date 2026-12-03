@@ -1,0 +1,26 @@
+<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Panel comercial | Kingdom House</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;background:#f8f3e9;color:#101010}
+header{background:#102c24;color:#e8d5ad;padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}header b{margin-right:auto;font:600 20px Georgia,serif}
+button,input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #b9a986;border-radius:3px;background:#fff;min-height:38px}button{cursor:pointer}button.on,button.main{background:#500d1b;color:#fff;border-color:#500d1b}
+main{padding:16px}.banner{background:#500d1b;color:#fff;padding:10px 16px}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}.kpi{background:#fff;border:1px solid #e0d3b8;border-top:3px solid #d4af37;padding:12px}.kpi strong{display:block;font:600 26px Georgia,serif;color:#500d1b}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0}.bar span:first-child{width:190px;flex:none}.bar i{display:block;height:18px;background:#500d1b;min-width:2px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.scroll{overflow-x:auto;background:#fff}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:8px;border-bottom:1px solid #eadfc8;text-align:left}tbody tr{cursor:pointer}tbody tr:hover{background:#fbf6ea}
+.tag{padding:2px 8px;border-radius:10px;background:#ddd}.Caliente{background:#f3b4b4}.Templado{background:#f6dfa0}.Frío{background:#cfdff0}
+dialog{width:min(640px,94vw);border:1px solid #d4af37;padding:18px}dialog label{display:block;margin:8px 0}dialog input,dialog select,dialog textarea{width:100%}
+form.login{max-width:340px;margin:60px auto;display:grid;gap:10px}.row{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:8px}h2{font:600 22px Georgia,serif;color:#500d1b}
+</style></head><body>
+<header><b>Kingdom House · Panel comercial</b><nav id="nav" hidden><button data-tab="dash" class="on">Indicadores</button> <button data-tab="leads">Leads</button> <button data-tab="content">Campaña</button> <button id="logout">Salir</button></nav></header>
+<div id="banner" class="banner" hidden role="status"></div>
+<main>
+<form class="login" id="login" hidden><h2>Ingresar</h2><input type="email" id="user" placeholder="Correo" autocomplete="username" required><input type="password" id="pass" placeholder="Contraseña" autocomplete="current-password" required><button class="main">Entrar</button><p id="loginError" role="alert"></p></form>
+<section id="dash" hidden></section>
+<section id="leads" hidden>
+ <div class="filters"><input id="q" placeholder="Buscar nombre, teléfono o correo"><input id="fDate" type="date" aria-label="Fecha solicitada"><select id="fIntent"></select><select id="fStatus"></select><select id="fTemp"><option value="">Temperatura</option><option>Caliente</option><option>Templado</option><option>Frío</option></select><input id="fMin" type="number" min="1" placeholder="Mín. personas"><input id="fCompany" placeholder="Empresa"><select id="sort"><option value="created_at">Más recientes</option><option value="estimate">Mayor valor potencial</option><option value="score">Mayor puntuación</option></select><button id="csv">Exportar CSV</button><button id="reload">Actualizar</button></div>
+ <p id="count"></p><div class="scroll"><table><thead><tr><th>Registro</th><th>Cliente</th><th>Teléfono</th><th>Correo</th><th>Tipo</th><th>Empresa</th><th>Pers.</th><th>Fecha</th><th>Horario</th><th>Presupuesto</th><th>Intención</th><th>Puntos</th><th>Lead</th><th>Oportunidad</th><th>Fuente</th><th>Campaña</th><th>Estado</th><th>Responsable</th><th>Observaciones</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section id="content" hidden></section>
+</main>
+<dialog id="detail"></dialog>
+<script src="config.js"></script><script type="module" src="nav26-panel.js"></script></body></html>
