@@ -22,7 +22,7 @@ section{padding:76px 20px;scroll-margin-top:0}
 .btn.ghost{background:transparent;color:var(--champ)}.ivory .btn.ghost{color:var(--wine)}
 .btn:disabled{opacity:.4;cursor:default;transform:none}
 .actions{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:28px}
-#hero{min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;padding:36px 20px 56px;background:linear-gradient(#0a0605a6,#12060ab3 55%,var(--black)),url(nav26-arreglo-frutal.jpg) center 45%/cover}
+#hero{min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;padding:36px 20px 56px;background:linear-gradient(#0a0605a6,#12060ab3 55%,var(--black)),url(nav26-brindis.jpg) center/cover}
 #hero .logo{width:min(250px,64vw);margin:0 auto 26px}
 #hero p.sub{max-width:620px;margin:18px auto 0;color:var(--champ)}
 .price{display:inline-block;border:1px solid var(--gold);outline:1px solid #d4af3755;outline-offset:5px;padding:16px 34px;margin:30px auto 4px;background:#10101099}
@@ -112,3 +112,4 @@ footer{padding:36px 20px 120px;text-align:center;font-size:.78rem;color:#bfae8c}
 .terms{list-style:none;display:grid;gap:12px}.terms li{border-left:2px solid var(--gold);padding-left:14px;color:var(--champ);font-size:.92rem}.terms b{color:var(--gold)}
 .when label[for=f-menuTime]{display:block;font-weight:600;font-size:.9rem;margin:14px 0 8px}
 .bonus .dish{width:min(260px,80%);height:320px}
+.bonus .dish.toast{width:100%;height:auto;object-fit:contain}
