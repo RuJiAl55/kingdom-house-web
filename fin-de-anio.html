@@ -86,7 +86,7 @@ footer{text-align:center;padding:30px 18px 110px;font-size:.78rem;color:#bfa87d}
 </style>
 </head>
 <body>
-<header><a href="index.html">← Inicio</a><a href="carta.html">Ver la carta</a></header>
+<header><a href="index.html">← Inicio</a><a href="pantalla.html">Pantalla</a><a href="carta.html">Ver la carta</a></header>
 <main>
 <section class="hero" id="top">
  <div class="wrap split center">
@@ -118,6 +118,13 @@ footer{text-align:center;padding:30px 18px 110px;font-size:.78rem;color:#bfa87d}
  </div>
 </section>
 
+<section class="center" id="ofertas">
+ <div class="wrap">
+  <div class="gift" data-early hidden><p class="eyebrow">Solo hasta el 30 de diciembre</p><h3>Reserve y reciba 2 embutidos en su plato</h3><p style="margin-top:8px"><a class="btn" href="#reservar">Quiero mis embutidos</a></p></div>
+  <div class="gift"><p class="eyebrow">¿Quiere más?</p><h3>Cowboy o Tomahawk de 700 g por $40</h3><p>En lugar del corte de 320 g. Elíjalo al reservar.</p></div>
+ </div>
+</section>
+
 <section class="center" style="background:var(--wine)">
  <div class="wrap">
   <p class="eyebrow">31 de diciembre</p><h2>Programa del día</h2>
@@ -131,7 +138,9 @@ footer{text-align:center;padding:30px 18px 110px;font-size:.78rem;color:#bfa87d}
   <div class="flyers">
    <a href="fa26-flyer.jpg" target="_blank" rel="noopener"><img src="fa26-flyer.jpg" alt="Flyer del Gran Cierre de Año: menú, programación y precio" width="1122" height="1402" loading="lazy"></a>
    <a href="fa26-emilio.jpg" target="_blank" rel="noopener"><img src="fa26-emilio.jpg" alt="Flyer de la presentación de Emilio Aymara a las 18h00" width="1122" height="1402" loading="lazy"></a>
+   <a href="fa26-rolando.jpg" target="_blank" rel="noopener"><img src="fa26-rolando.jpg" alt="Flyer de la presentación de Rolando El Ídolo a las 20h00" width="1122" height="1402" loading="lazy"></a>
   </div>
+  <video class="video" style="margin-top:28px" controls playsinline preload="none" poster="fa26-poster2.jpg" aria-label="Segundo video del cierre de año"><source src="fa26-video2.mp4" type="video/mp4"></video>
  </div>
 </section>
 
@@ -159,6 +168,9 @@ footer{text-align:center;padding:30px 18px 110px;font-size:.78rem;color:#bfa87d}
   <label class="t" for="guests">¿Cuántas personas?</label>
   <div class="stepper"><button type="button" data-step="-1" aria-label="Quitar una persona">−</button><input id="guests" type="number" inputmode="numeric" min="1" max="500" value="4"><button type="button" data-step="1" aria-label="Agregar una persona">+</button></div>
   <p class="error" data-error="guests" role="alert"></p>
+
+  <label class="t" for="big">¿Cuántos quieren Cowboy o Tomahawk de 700 g? ($40)</label>
+  <input id="big" type="number" inputmode="numeric" min="0" max="500" value="0">
 
   <label class="t" for="time">Hora de llegada (31 de diciembre)</label>
   <select id="time"></select><p class="error" data-error="time" role="alert"></p>
@@ -213,6 +225,7 @@ footer{text-align:center;padding:30px 18px 110px;font-size:.78rem;color:#bfa87d}
  </ul>
  <div style="margin-top:28px">
   <details><summary>¿Cuánto cuesta y qué incluye?</summary><p>$30 por persona: bruschetta napolitana, corte premium de 320 g con guarnición y ensalada, bebidas soft ilimitadas, copa de espumante y 12 uvas.</p></details>
+  <details><summary>¿Puedo pedir un corte más grande?</summary><p>Sí: Cowboy o Tomahawk de 700 g por $40.</p></details>
   <details><summary>¿Hasta qué hora es el evento?</summary><p>El 31 de diciembre, de 12h00 a 22h00.</p></details>
   <details><summary>¿Dónde están ubicados?</summary><p>Av. Llira Ñan y Av. Amaru Ñan, frente a la Plataforma Gubernamental del Sur, Quitumbe. <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Kingdom+House+Restaurante+Quitumbe+Quito">Cómo llegar</a></p></details>
   <details><summary>¿Llenar el formulario confirma mi reserva?</summary><p>No. Nuestro equipo confirma la disponibilidad por WhatsApp y la reserva queda asegurada con su abono.</p></details>
@@ -232,6 +245,10 @@ footer{text-align:center;padding:30px 18px 110px;font-size:.78rem;color:#bfa87d}
   var guests = function () { var n = Number($("guests").value); return Number.isInteger(n) && n >= 1 && n <= 500 ? n : 0; };
   var uuid = function () { return crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, function (c) { return (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); }); };
   var submissionId = uuid();
+  var early = new Date() < new Date("2026-12-31T00:00:00-05:00");
+  if (early) document.querySelectorAll("[data-early]").forEach(function (e) { e.hidden = false; });
+  var big = function () { return Math.min(guests(), Math.max(0, Math.floor(Number($("big").value) || 0))); };
+  var total = function () { return guests() * PRICE + big() * 10; };
 
   // horas de llegada cada media hora; el 31 se ocultan las ya pasadas
   var times = "<option value=''>Elija la hora</option>";
@@ -243,9 +260,10 @@ footer{text-align:center;padding:30px 18px 110px;font-size:.78rem;color:#bfa87d}
 
   function calc() {
     var n = guests();
-    $("line").textContent = n + (n === 1 ? " persona × $30" : " personas × $30");
-    $("total").textContent = money(n * PRICE);
-    $("deposit").textContent = money(n * PRICE / 2);
+    var k = big();
+    $("line").textContent = n + (n === 1 ? " persona" : " personas") + (k ? " (" + k + " con corte de 700 g)" : " × $30");
+    $("total").textContent = money(total());
+    $("deposit").textContent = money(total() / 2);
     $("nudge").textContent = n >= 4 ? "🎁 Su reserva recibe gratis el Año Viejo mini." : n ? "Con " + (4 - n) + " persona" + (4 - n > 1 ? "s" : "") + " más recibe gratis el Año Viejo mini." : "";
   }
   function tick() {
@@ -301,7 +319,7 @@ footer{text-align:center;padding:30px 18px 110px;font-size:.78rem;color:#bfa87d}
     var msg = ["🎆 RESERVACIÓN FIN DE AÑO 2026", "KINGDOM HOUSE RESTAURANTE PREMIUM", "",
       "Nombre: " + $("name").value.trim(), "WhatsApp: " + $("phone").value.trim(), "Correo: " + $("email").value.trim(),
       "Fecha: jueves 31 de diciembre", "Hora de llegada: " + $("time").value, "Personas: " + n,
-      "Menú de fin de año: $30 por persona", "Total: " + money(n * PRICE), "Abono para confirmar (50%): " + money(n * PRICE / 2),
+      "Menú de fin de año: $30 por persona", big() ? "Cowboy o Tomahawk 700 g ($40): " + big() : "", "Total: " + money(total()), "Abono para confirmar (50%): " + money(total() / 2), early ? "Bono: 2 embutidos en el plato (reserva hasta el 30)" : "",
       n >= 4 ? "Año Viejo mini: incluido" : "", "Concurso de Viudas: " + ($("viudas").checked ? "sí quiero participar" : "no"),
       "Abono: " + $("when").selectedOptions[0].textContent, comments ? "Comentarios: " + comments : "", "",
       "Deseo confirmar mi cupo y conocer cómo realizar el abono."].filter(function (l, i, a) { return l !== "" || a[i - 1] !== ""; }).join("\n");
@@ -321,7 +339,7 @@ footer{text-align:center;padding:30px 18px 110px;font-size:.78rem;color:#bfa87d}
       type: "Celebración de fin de año", guests: n, date: "2026-12-31", time: $("time").value,
       intent: when === "info" ? "Estoy comparando alternativas" : "Estoy listo para reservar",
       deadline: when === "hoy" ? "Hoy" : when === "48h" ? "Dentro de las próximas 48 horas" : "Todavía no tengo una fecha definida",
-      dataConsent: true, evento: "Fin de Año", viudas: $("viudas").checked ? "Sí" : "No", comments: comments, attribution: attribution
+      dataConsent: true, evento: "Fin de Año", viudas: $("viudas").checked ? "Sí" : "No", cortes700: big(), totalConCortes: total(), comments: comments, attribution: attribution
     };
     fetch(SB.url + "/rest/v1/rpc/kh_submit_lead", {
       method: "POST", keepalive: true,
