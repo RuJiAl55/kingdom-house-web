@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/pantalla", "destination": "/pantalla.html" }
+  ]
+}
