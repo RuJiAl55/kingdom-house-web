@@ -4,264 +4,123 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Pantalla · Cierre de Año | Kingdom House</title>
+<title>Feliz 2027 | Kingdom House Restaurante Premium</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat:600,800%7CPlayfair+Display:800">
-<!--
-  Pantalla para televisores (LG webOS y otros).
-  A propósito: un lienzo fijo de 1920x1080 que se escala a cualquier tamaño,
-  posiciones absolutas y JavaScript antiguo (ES5). No usar flex gap, inset,
-  clamp(), variables CSS, funciones flecha ni async: los navegadores de TV no los entienden.
--->
+<!-- Pantalla de la noche del 31 para televisores: lienzo fijo 1920x1080 escalado y JavaScript ES5. -->
 <style>
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#05060f}
-#lienzo{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;color:#fff8ea;font-family:Montserrat,"Segoe UI",Arial,sans-serif;font-weight:600;background:#0a0f24;background:radial-gradient(circle at 40% 45%,#1b2857,#05060f 75%);-webkit-transform-origin:0 0;transform-origin:0 0}
-div,p,h1,h2,ul,li{margin:0;padding:0;box-sizing:border-box}
-ul{list-style:none}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#05040d}
+#lienzo{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;color:#fff8ea;font-family:Montserrat,"Segoe UI",Arial,sans-serif;font-weight:600;background:#120a24;background:radial-gradient(ellipse at 50% 40%,#4a1230 0%,#1c0c2e 45%,#05040d 80%);-webkit-transform-origin:0 0;transform-origin:0 0}
+div,p,h1,h2{margin:0;padding:0;box-sizing:border-box}
 .serif,h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:800}
-.oro{color:#f9d976}
+.capa{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden}
+.haz{position:absolute;top:-180px;width:240px;height:1400px;background:-webkit-linear-gradient(top,rgba(255,214,120,.34),rgba(255,214,120,0));background:linear-gradient(rgba(255,214,120,.34),rgba(255,214,120,0));-webkit-transform-origin:50% 0;transform-origin:50% 0;-webkit-animation:barre 7s ease-in-out infinite alternate;animation:barre 7s ease-in-out infinite alternate}
+.luz{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,221,140,.85),rgba(255,190,70,0) 70%);-webkit-animation:sube linear infinite;animation:sube linear infinite}
+.papel{position:absolute;top:-30px;width:10px;height:18px;opacity:.8;-webkit-animation:cae linear infinite;animation:cae linear infinite}
+.chispa{position:absolute;width:11px;height:11px;border-radius:50%;-webkit-transition:-webkit-transform 1.8s ease-out,opacity 1.8s ease-in;transition:transform 1.8s ease-out,opacity 1.8s ease-in}
 
-/* ---- encabezado con cronómetro ---- */
-#cabeza{z-index:2;position:absolute;left:0;top:0;width:1920px;height:220px;background:#060914;border-bottom:5px solid #d4af37}
-#logo{position:absolute;left:26px;top:52px;width:320px}
-#titulo{position:absolute;left:366px;top:24px;width:565px;text-align:center;text-transform:uppercase}
-#titulo p{font-size:32px;letter-spacing:3px;line-height:40px;white-space:nowrap}
-#titulo h2{font-size:52px;line-height:70px;color:#f9d976;white-space:nowrap}
-#falta{display:inline-block;font-size:22px;line-height:28px;background:#b3121f;border-radius:30px;padding:7px 20px;margin-top:8px;white-space:nowrap}
-.caja{position:absolute;top:20px;width:222px;height:178px;border:4px solid #d4af37;border-radius:22px;background:#000;text-align:center}
-.caja b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:100px;line-height:126px;color:#f9d976}
-.caja span{display:block;font-size:22px;letter-spacing:5px;text-transform:uppercase}
+#logo{position:absolute;left:800px;top:22px;width:320px}
+#marca{position:absolute;left:460px;top:152px;width:1000px;text-align:center;font-size:28px;letter-spacing:7px;text-transform:uppercase;color:#ffe9b0;white-space:nowrap}
 
-/* ---- zona de escenas ---- */
-#zona{position:absolute;left:0;top:220px;width:1480px;height:760px;overflow:hidden}
-.escena{display:none;position:absolute;left:0;top:0;width:1480px;height:760px;overflow:hidden}
-.escena.on{display:block;-webkit-animation:aparece .8s both;animation:aparece .8s both}
-.foto{position:absolute;left:0;top:0;width:1480px;height:760px;background-size:cover;background-position:center;-webkit-animation:zoom 14s linear both;animation:zoom 14s linear both}
-.velo{position:absolute;left:0;top:0;width:1480px;height:760px;background:-webkit-linear-gradient(left,rgba(4,6,16,.96) 28%,rgba(4,6,16,.6) 55%,rgba(4,6,16,0));background:linear-gradient(to right,rgba(4,6,16,.96) 28%,rgba(4,6,16,.6) 55%,rgba(4,6,16,0))}
-.texto{position:absolute;left:60px;top:0;width:900px;height:760px}
-.centro{display:table;width:100%;height:760px}
-.centro>div{display:table-cell;vertical-align:middle}
-.antetitulo{display:inline-block;font-size:30px;letter-spacing:4px;text-transform:uppercase;background:#b3121f;border:2px solid #f9d976;border-radius:40px;padding:10px 28px;margin-bottom:22px}
-h1{font-size:82px;line-height:1.08;text-transform:uppercase;text-shadow:0 4px 18px #000}
-.grande{font-size:44px;line-height:1.3;margin-top:22px;text-shadow:0 3px 10px #000}
-.medio{font-size:34px;line-height:1.4;margin-top:16px}
-.precio{font-family:"Playfair Display",Georgia,serif;font-size:190px;line-height:1.05;color:#f9d976;text-shadow:0 0 34px rgba(212,175,55,.6)}
-.precio small{font-family:Montserrat,Arial,sans-serif;font-size:42px;color:#fff8ea;margin-left:18px}
-li{font-size:38px;line-height:1.25;padding:14px 0;border-bottom:2px solid rgba(212,175,55,.4)}
-li b{display:inline-block;width:250px;color:#f9d976;vertical-align:top}
-li span{display:inline-block;width:600px}
-li.ahora{background:#b3121f;border-radius:14px}
-li.ahora b{padding-left:14px}
-.flyer{position:absolute;right:40px;top:20px;width:576px;height:720px;border:5px solid #d4af37;border-radius:18px;box-shadow:0 0 60px rgba(212,175,55,.55)}
-.paso{font-size:38px;line-height:1.3;margin-top:24px}
-.paso i{display:inline-block;width:66px;height:66px;line-height:66px;border-radius:50%;background:#f9d976;color:#14101f;text-align:center;font-style:normal;font-weight:800;margin-right:20px}
-video{position:absolute;left:64px;top:0;width:1351px;height:760px;background:#05060f}
+.artista{position:absolute;top:150px;width:640px;height:800px}
+.artista img{position:absolute;bottom:92px;left:0;width:640px;-webkit-animation:respira 6s ease-in-out infinite;animation:respira 6s ease-in-out infinite}
+.nombre{position:absolute;left:60px;bottom:36px;width:520px;text-align:center;padding:14px 0 16px;border:3px solid #f9d976;border-radius:60px;background:#14060f;background:rgba(20,6,15,.88)}
+.nombre h2{font-size:46px;line-height:56px;color:#f9d976;text-transform:uppercase;white-space:nowrap}
+.nombre p{font-size:23px;letter-spacing:5px;text-transform:uppercase;line-height:30px}
+.artista.escena .nombre{background:#b3121f;box-shadow:0 0 55px rgba(249,217,118,.85);-webkit-animation:late 2s infinite;animation:late 2s infinite}
 
-.on .e{-webkit-animation:entra .9s both;animation:entra .9s both}
-.on .e2{-webkit-animation-delay:.35s;animation-delay:.35s}
-.on .e3{-webkit-animation-delay:.7s;animation-delay:.7s}
-.on .e4{-webkit-animation-delay:1.05s;animation-delay:1.05s}
-.on .e5{-webkit-animation-delay:1.4s;animation-delay:1.4s}
-.on .flyer{-webkit-animation:entraD 1s both;animation:entraD 1s both}
+#centro{position:absolute;left:590px;top:208px;width:740px;text-align:center}
+#despide{font-size:30px;letter-spacing:6px;text-transform:uppercase;line-height:44px}
+h1{font-size:92px;line-height:1.06;text-transform:uppercase;color:#f9d976;text-shadow:0 0 38px rgba(249,217,118,.55),0 5px 16px #000;-webkit-animation:brilla 3s ease-in-out infinite;animation:brilla 3s ease-in-out infinite}
+#hasta{font-size:27px;line-height:34px;letter-spacing:2px;text-transform:uppercase;margin-top:6px;color:#ffe9b0;white-space:nowrap}
+#reloj{width:740px;height:176px;margin-top:8px;position:relative}
+.caja{position:absolute;top:0;width:226px;height:176px;border:4px solid #d4af37;border-radius:24px;background:#07030a;background:rgba(7,3,10,.85)}
+.caja b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:104px;line-height:126px;color:#f9d976}
+.caja span{display:block;font-size:20px;letter-spacing:5px;text-transform:uppercase}
+#mensaje{width:740px;height:200px;margin-top:14px;display:table}
+#mensaje div{display:table-cell;vertical-align:middle;padding:0 20px;font-family:"Playfair Display",Georgia,serif;font-size:44px;line-height:1.32;text-shadow:0 3px 12px #000}
+#mensaje div.cambia{-webkit-animation:entra 1.2s both;animation:entra 1.2s both}
 
-/* ---- panel de reserva, siempre visible ---- */
-#panel{z-index:2;position:absolute;left:1480px;top:220px;width:440px;height:760px;border-left:5px solid #d4af37;background:#8d0f1c;background:linear-gradient(#a81424,#4a0710);text-align:center}
-#panel h2{font-size:50px;line-height:1.1;margin-top:22px;text-transform:uppercase;color:#f9d976}
-#qr{display:block;width:346px;height:346px;margin:18px auto 0;border-radius:16px;-webkit-animation:late 2s infinite;animation:late 2s infinite}
-#panel .e1{font-size:26px;line-height:1.35;margin-top:18px}
-#panel .tel{font-size:47px;font-weight:800;margin-top:12px;white-space:nowrap}
-#panel .pp{display:inline-block;margin-top:16px;font-size:30px;background:#000;border:3px solid #f9d976;border-radius:40px;padding:9px 24px;white-space:nowrap}
+#onda{position:absolute;left:640px;top:900px;width:640px;height:70px}
+#onda i{position:absolute;bottom:0;width:10px;height:70px;border-radius:6px;background:#f9d976;-webkit-transform-origin:50% 100%;transform-origin:50% 100%;-webkit-animation:ritmo ease-in-out infinite alternate;animation:ritmo ease-in-out infinite alternate}
 
-/* ---- cinta de mensajes ---- */
-#cinta{z-index:2;position:absolute;left:0;top:980px;width:1920px;height:100px;overflow:hidden;background:#f9d976;color:#160d05;border-top:4px solid #fff3c0;white-space:nowrap}
-#corre{display:inline-block;padding-left:1920px;font-size:44px;font-weight:800;line-height:96px}
+#cinta{position:absolute;left:0;top:988px;width:1920px;height:92px;overflow:hidden;background:#f9d976;color:#1c0a08;border-top:4px solid #fff3c0;white-space:nowrap}
+#corre{display:inline-block;padding-left:1920px;font-size:40px;font-weight:800;line-height:88px}
 
-.papel{position:absolute;top:-30px;width:10px;height:18px;opacity:.75;-webkit-animation:cae linear infinite;animation:cae linear infinite}
+#feliz{z-index:3;display:none;position:absolute;left:0;top:0;width:1920px;height:1080px;text-align:center;overflow:hidden;background:#05040d;background:radial-gradient(circle at 50% 45%,#5a1a3c,#05040d 78%)}
+#feliz h1{font-size:200px;margin-top:240px}
+#feliz h2{font-size:64px;margin-top:20px;color:#fff8ea}
+#feliz p{font-size:42px;margin-top:40px}
 
-#feliz{z-index:3;display:none;position:absolute;left:0;top:0;width:1920px;height:1080px;text-align:center;overflow:hidden;background:#05060f;background:radial-gradient(circle at 50% 45%,#2a3a70,#05060f 75%)}
-#feliz h1{font-size:220px;margin-top:270px;color:#f9d976}
-#feliz p{font-size:52px;margin-top:30px}
-.chispa{position:absolute;width:14px;height:14px;border-radius:50%;-webkit-transition:-webkit-transform 1.8s ease-out,opacity 1.8s ease-in;transition:transform 1.8s ease-out,opacity 1.8s ease-in}
+#botones{z-index:4;position:absolute;left:20px;top:20px;white-space:nowrap}
+#botones.off{opacity:0}
+button{font:800 24px Montserrat,Arial,sans-serif;color:#fff;background:#05040d;border:3px solid #f9d976;border-radius:50px;padding:10px 24px;margin-right:12px;cursor:pointer}
+button:focus{background:#b3121f;outline:4px solid #fff}
 
-#full{z-index:4;position:absolute;left:560px;top:992px;font:800 30px Montserrat,Arial,sans-serif;color:#fff;background:#05060f;border:4px solid #f9d976;border-radius:50px;padding:16px 40px;cursor:pointer}
-#full:focus{background:#b3121f;outline:5px solid #fff}
-#full.off{opacity:0}
-
-@-webkit-keyframes aparece{from{opacity:0}to{opacity:1}}
-@keyframes aparece{from{opacity:0}to{opacity:1}}
-@-webkit-keyframes entra{from{opacity:0;-webkit-transform:translateX(-90px)}to{opacity:1;-webkit-transform:translateX(0)}}
-@keyframes entra{from{opacity:0;transform:translateX(-90px)}to{opacity:1;transform:translateX(0)}}
-@-webkit-keyframes entraD{from{opacity:0;-webkit-transform:translateX(200px) rotate(5deg)}to{opacity:1;-webkit-transform:translateX(0) rotate(0)}}
-@keyframes entraD{from{opacity:0;transform:translateX(200px) rotate(5deg)}to{opacity:1;transform:translateX(0) rotate(0)}}
-@-webkit-keyframes zoom{from{-webkit-transform:scale(1)}to{-webkit-transform:scale(1.12)}}
-@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.12)}}
-@-webkit-keyframes late{50%{-webkit-transform:scale(1.045)}}
-@keyframes late{50%{transform:scale(1.045)}}
+@-webkit-keyframes barre{from{-webkit-transform:rotate(-24deg)}to{-webkit-transform:rotate(24deg)}}
+@keyframes barre{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@-webkit-keyframes sube{from{-webkit-transform:translateY(0);opacity:0}20%{opacity:.9}to{-webkit-transform:translateY(-700px);opacity:0}}
+@keyframes sube{from{transform:translateY(0);opacity:0}20%{opacity:.9}to{transform:translateY(-700px);opacity:0}}
 @-webkit-keyframes cae{from{-webkit-transform:translateY(0) rotate(0)}to{-webkit-transform:translateY(1140px) rotate(720deg)}}
 @keyframes cae{from{transform:translateY(0) rotate(0)}to{transform:translateY(1140px) rotate(720deg)}}
+@-webkit-keyframes respira{50%{-webkit-transform:scale(1.035)}}
+@keyframes respira{50%{transform:scale(1.035)}}
+@-webkit-keyframes late{50%{-webkit-transform:scale(1.05)}}
+@keyframes late{50%{transform:scale(1.05)}}
+@-webkit-keyframes brilla{50%{text-shadow:0 0 70px rgba(249,217,118,.95),0 5px 16px #000}}
+@keyframes brilla{50%{text-shadow:0 0 70px rgba(249,217,118,.95),0 5px 16px #000}}
+@-webkit-keyframes entra{from{opacity:0;-webkit-transform:translateY(34px)}to{opacity:1;-webkit-transform:translateY(0)}}
+@keyframes entra{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:translateY(0)}}
+@-webkit-keyframes ritmo{from{-webkit-transform:scaleY(.12)}to{-webkit-transform:scaleY(1)}}
+@keyframes ritmo{from{transform:scaleY(.12)}to{transform:scaleY(1)}}
 @-webkit-keyframes pasa{from{-webkit-transform:translateX(0)}to{-webkit-transform:translateX(-100%)}}
 @keyframes pasa{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 </style>
 </head>
 <body>
 <div id="lienzo">
+  <div class="capa" id="fondo">
+    <div class="haz" style="left:220px"></div>
+    <div class="haz" style="left:840px;-webkit-animation-delay:-3s;animation-delay:-3s"></div>
+    <div class="haz" style="left:1460px;-webkit-animation-delay:-5s;animation-delay:-5s"></div>
+  </div>
+  <div class="capa" id="cielo"></div>
 
-<div id="cabeza">
+  <div class="artista" id="emilio" style="left:0">
+    <img src="noche-emilio.png" alt="Emilio Aymara">
+    <div class="nombre"><h2>Emilio Aymara</h2><p>Presentación estelar</p></div>
+  </div>
+  <div class="artista" id="rolando" style="left:1280px">
+    <img src="noche-rolando.png" alt="Rolando El Ídolo">
+    <div class="nombre"><h2>Rolando El Ídolo</h2><p>Presentación estelar</p></div>
+  </div>
+
   <img id="logo" src="nav26-logo.png" alt="Kingdom House">
-  <div id="titulo"><p>Despedimos el 2026</p><h2>Bienvenido 2027</h2><div id="falta">Cierre de año · 31 de diciembre</div></div>
-  <div class="caja" style="left:946px"><b id="d">-</b><span id="ld">días</span></div>
-  <div class="caja" style="left:1188px"><b id="h">--</b><span>horas</span></div>
-  <div class="caja" style="left:1430px"><b id="m">--</b><span>minutos</span></div>
-  <div class="caja" style="left:1672px"><b id="s">--</b><span>segundos</span></div>
-</div>
+  <div id="marca">Gran cierre de año</div>
 
-<div id="zona">
-
-  <div class="escena" data-fases="antes hoy vivo">
-    <div class="foto" style="background-image:url(nav26-brindis.jpg)"></div><div class="velo"></div>
-    <div class="texto"><div class="centro"><div>
-      <div class="antetitulo e"><span class="cuando">Mañana</span> · jueves 31 de diciembre</div>
-      <h1 class="e e2">Cierre de año<br><span class="oro">en Kingdom House</span></h1>
-      <p class="grande e e3">De 12h00 a 22h00<br>Cena, shows en vivo,<br>concurso y brindis</p>
-      <p class="medio oro e e4">¿Dónde va a despedir el 2026? ¡Aquí, con los suyos!</p>
-    </div></div></div>
+  <div id="centro">
+    <p id="despide">Despedimos el 2026</p>
+    <h1>Bienvenido<br>2027</h1>
+    <div id="hasta">Faltan para las 24h00 · fin del año</div>
+    <div id="reloj">
+      <div class="caja" style="left:0"><b id="h">--</b><span>horas</span></div>
+      <div class="caja" style="left:257px"><b id="m">--</b><span>minutos</span></div>
+      <div class="caja" style="left:514px"><b id="s">--</b><span>segundos</span></div>
+    </div>
+    <div id="mensaje"><div id="texto"></div></div>
   </div>
 
-  <div class="escena" data-fases="antes hoy vivo">
-    <div class="foto" style="background-image:url(nav26-show-chispas.jpg)"></div><div class="velo"></div>
-    <div class="texto"><div class="centro"><div>
-      <div class="antetitulo e">Programa <span class="de">de mañana</span></div>
-      <ul>
-        <li class="e" data-de="12" data-a="18"><b>12h00</b><span>DJ en vivo</span></li>
-        <li class="e e2" data-de="18" data-a="19"><b>18h00</b><span>Emilio Aymara en vivo</span></li>
-        <li class="e e3" data-de="19" data-a="20"><b>19h00</b><span>Concurso de Viudas</span></li>
-        <li class="e e4" data-de="20" data-a="21"><b>20h00</b><span>Rolando El Ídolo en vivo</span></li>
-        <li class="e e5" data-de="21" data-a="22"><b>21h00</b><span>Despedida del año y Ritual de la Abundancia</span></li>
-      </ul>
-    </div></div></div>
-  </div>
+  <div id="onda"></div>
+  <div class="capa" id="papeles"></div>
+  <div id="cinta"><div id="corre"></div></div>
 
-  <div class="escena" data-fases="antes hoy vivo">
-    <div class="foto" style="background-image:url(corte.jpg)"></div><div class="velo"></div>
-    <div class="texto"><div class="centro"><div>
-      <div class="antetitulo e">Menú de fin de año</div>
-      <div class="precio e e2">$30<small>por persona</small></div>
-      <ul>
-        <li class="e e2">Entrada: bruschetta napolitana</li>
-        <li class="e e3">Corte premium de 320 g a la parrilla</li>
-        <li class="e e3">Guarnición y ensalada</li>
-        <li class="e e4">Bebidas soft <span class="oro">ILIMITADAS</span></li>
-        <li class="e e5">Copa de espumante y 12 uvas</li>
-      </ul>
-    </div></div></div>
-  </div>
-
-  <div class="escena" data-video>
-    <video id="v" muted playsinline preload="none" poster="fa26-gala.jpg"></video>
-  </div>
-
-  <div class="escena" data-fases="antes hoy vivo">
-    <div class="foto" style="background-image:url(nav26-show-chispas.jpg)"></div><div class="velo"></div>
-    <div class="texto" style="width:780px"><div class="centro"><div>
-      <div class="antetitulo e"><span class="cuando">Mañana</span> · 18h00</div>
-      <h1 class="e e2">Emilio<br><span class="oro">Aymara</span></h1>
-      <p class="grande e e3">En vivo en nuestro escenario</p>
-      <p class="medio e e4">Venga temprano, asegure su mesa y cante con nosotros.</p>
-    </div></div></div>
-    <img class="flyer" src="fa26-emilio.jpg" alt="Emilio Aymara 18h00">
-  </div>
-
-  <div class="escena" data-fases="antes hoy vivo">
-    <div class="foto" style="background-image:url(nav26-celebracion.jpg)"></div><div class="velo"></div>
-    <div class="texto" style="width:800px"><div class="centro"><div>
-      <div class="antetitulo e">19h00 · Concurso de Viudas</div>
-      <p class="grande e e2"><span class="oro">1.º</span> 1 año de gimnasio en Imperio Fitness Center</p>
-      <p class="grande e e3"><span class="oro">2.º</span> 1 mes de piscina en Complejo Agua Azul</p>
-      <p class="grande e e4"><span class="oro">3.º</span> Cena premium para pareja en Kingdom House</p>
-      <p class="medio e e5">Inscripción $10, o cubierta si consume el menú de fin de año.</p>
-    </div></div></div>
-    <img class="flyer" src="fa26-viudas.jpg" alt="Concurso de Viudas">
-  </div>
-
-  <div class="escena" data-fases="antes hoy vivo">
-    <div class="foto" style="background-image:url(nav26-show-chispas.jpg)"></div><div class="velo"></div>
-    <div class="texto" style="width:780px"><div class="centro"><div>
-      <div class="antetitulo e"><span class="cuando">Mañana</span> · 20h00</div>
-      <h1 class="e e2">Rolando<br><span class="oro">El Ídolo</span></h1>
-      <p class="grande e e3">La presentación estelar de la noche</p>
-      <p class="medio e e4">Los cupos son limitados: reserve antes de quedarse fuera.</p>
-    </div></div></div>
-    <img class="flyer" src="fa26-rolando.jpg" alt="Rolando El Ídolo 20h00">
-  </div>
-
-  <div class="escena" data-fases="antes hoy vivo">
-    <div class="foto" style="background-image:url(tomahawk-700.jpg)"></div><div class="velo"></div>
-    <div class="texto"><div class="centro"><div>
-      <div class="antetitulo e">¿Quiere más?</div>
-      <h1 class="e e2">Cowboy o<br>Tomahawk<br><span class="oro">700 g</span></h1>
-      <div class="precio e e3">$40</div>
-      <p class="medio e e4">En lugar del corte de 320 g.<br>Pídalo al reservar.</p>
-    </div></div></div>
-  </div>
-
-  <div class="escena" data-fases="antes">
-    <div class="foto" style="background-image:url(nav26-parrilla.jpg)"></div><div class="velo"></div>
-    <div class="texto"><div class="centro"><div>
-      <div class="antetitulo e">Solo por hoy</div>
-      <h1 class="e e2">Reserve y reciba<br><span class="oro">2 embutidos</span><br>en su plato</h1>
-      <p class="grande e e3">La promoción termina hoy a la medianoche.</p>
-    </div></div></div>
-  </div>
-
-  <div class="escena" data-fases="antes hoy vivo">
-    <div class="foto" style="background-image:url(nav26-grupo-celebracion.jpg)"></div><div class="velo"></div>
-    <div class="texto"><div class="centro"><div>
-      <div class="antetitulo e">Venga en grupo</div>
-      <h1 class="e e2">4 personas o más:<br><span class="oro">Año Viejo mini<br>de regalo</span></h1>
-      <p class="grande e e3">Familia, amigos o compañeros de trabajo:<br>despidan el año juntos.</p>
-    </div></div></div>
-  </div>
-
-  <div class="escena" data-fases="antes hoy vivo">
-    <div class="foto" style="background-image:url(nav26-grupo-celebracion.jpg)"></div><div class="velo"></div>
-    <div class="texto" style="width:1000px"><div class="centro"><div>
-      <h1 class="e">Reserve<br><span class="oro">en 1 minuto</span></h1>
-      <p class="paso e e2"><i>1</i>Escanee el código con su celular</p>
-      <p class="paso e e3"><i>2</i>Envíe el mensaje por WhatsApp</p>
-      <p class="paso e e4"><i>3</i>Confirme con el 50% de abono</p>
-      <p class="medio oro e e5">Av. Llira Ñan y Av. Amaru Ñan, frente a la<br>Plataforma Gubernamental del Sur, Quitumbe.</p>
-    </div></div></div>
-  </div>
-
-  <div class="escena" data-fases="despues">
-    <div class="foto" style="background-image:url(nav26-brindis.jpg)"></div><div class="velo"></div>
-    <div class="texto"><div class="centro"><div>
-      <h1 class="e">¡Gracias por<br><span class="oro">despedir el año</span><br>con nosotros!</h1>
-      <p class="grande e e2">Que el 2027 llegue con amor, salud y unión familiar.</p>
-    </div></div></div>
-  </div>
-</div>
-
-<div id="panel">
-  <h2 id="hreserva">Reserve<br>ahora</h2>
-  <img id="qr" src="fa26-qr.png" alt="Código para reservar por WhatsApp">
-  <p class="e1">Escanee con la cámara<br>de su celular</p>
-  <p class="tel">098 742 7586</p>
-  <div class="pp">$30 · Cupos limitados</div>
-</div>
-
-<div id="cinta"><div id="corre"></div></div>
-<div id="papeles"></div>
-<div id="feliz"><h1>¡Feliz 2027!</h1><p>Que nunca falten el amor, la música y la unión familiar.</p><p class="oro">Kingdom House Restaurante Premium</p></div>
-<button id="full" type="button">Ver en pantalla completa</button>
+  <div id="feliz"><h1>¡Feliz 2027!</h1><h2>Bienvenido, año de bendiciones</h2><p>Salud, amor, trabajo y prosperidad para su familia.</p><p style="color:#f9d976">Kingdom House Restaurante Premium</p></div>
+  <div id="botones"><button id="full" type="button">Pantalla completa</button><button id="son" type="button">♫ Música: no</button></div>
 </div>
 
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
-  function todos(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
-  var lienzo = $("lienzo"), v = $("v"), full = $("full"), feliz = $("feliz"), corre = $("corre");
-
-  /* ---- ajustar el lienzo a cualquier televisor ---- */
+  var lienzo = $("lienzo"), feliz = $("feliz"), botones = $("botones"), full = $("full"), son = $("son");
   function ajustar() {
     var w = window.innerWidth || document.documentElement.clientWidth;
     var h = window.innerHeight || document.documentElement.clientHeight;
@@ -272,20 +131,16 @@ video{position:absolute;left:64px;top:0;width:1351px;height:760px;background:#05
   }
   window.onresize = ajustar; ajustar(); setInterval(ajustar, 3000);
 
-  /* ---- hora de Quito (UTC-5) ---- */
+  /* hora de Quito (UTC-5) */
   function quito(dia, hora) { return Date.UTC(2026, 11, dia, hora + 5, 0, 0); }
-  var SIN_PROMO = quito(31, 0), INICIO = quito(31, 12), CIERRE = quito(31, 22), META = quito(32, 0);
-  var desfase = 0;
-  var probar = /[?&]probar=(\d+)/.exec(location.search);           // ?probar=10 : faltan 10 segundos
-  var simular = /[?&]simular=(\d\d)-(\d\d)/.exec(location.search); // ?simular=31-19 : día 31 a las 19h00
-  var fija = /[?&]escena=(\d+)/.exec(location.search);             // ?escena=3 : deja fija una escena
+  var META = quito(32, 0), desfase = 0, etiqueta = null;
+  var probar = /[?&]probar=(\d+)/.exec(location.search);           /* ?probar=10 : faltan 10 segundos */
+  var simular = /[?&]simular=(\d\d)-(\d\d)/.exec(location.search); /* ?simular=31-20 : día 31 a las 20h00 */
   if (probar) desfase = META - Date.now() - Number(probar[1]) * 1000;
   if (simular) desfase = quito(Number(simular[1]), Number(simular[2])) - Date.now();
   function ahora() { return Date.now() + desfase; }
-  function fase() { var t = ahora(); return t < SIN_PROMO ? "antes" : t < INICIO ? "hoy" : t < CIERRE ? "vivo" : "despues"; }
 
   /* corrige la hora del televisor y recarga solo si se publica una versión nueva */
-  var etiqueta = null;
   function sincronizar() {
     var x = new XMLHttpRequest(), antes = Date.now();
     x.open("HEAD", "pantalla.html?t=" + antes, true);
@@ -298,142 +153,134 @@ video{position:absolute;left:64px;top:0;width:1351px;height:760px;background:#05
     x.send();
   }
 
-  /* ---- cronómetro ---- */
   function dos(n) { return (n < 10 ? "0" : "") + n; }
   function tic() {
-    var falta = META - ahora();
-    if (falta <= 0) { celebrar(); return; }
+    var t = ahora(), falta = META - t;
+    var hora = (t - quito(31, 0)) / 3600000;
+    $("emilio").className = "artista" + (hora >= 18 && hora < 19 ? " escena" : "");
+    $("rolando").className = "artista" + (hora >= 20 && hora < 21 ? " escena" : "");
+    if (falta <= 0) { feliz.style.display = "block"; return; }
     feliz.style.display = "none";
-    var t = Math.ceil(falta / 1000);
-    $("d").innerHTML = Math.floor(t / 86400);
-    $("ld").innerHTML = Math.floor(t / 86400) === 1 ? "día" : "días";
-    $("h").innerHTML = dos(Math.floor(t % 86400 / 3600));
-    $("m").innerHTML = dos(Math.floor(t % 3600 / 60));
-    $("s").innerHTML = dos(t % 60);
-    var f = fase(), paraFiesta = Math.ceil((INICIO - ahora()) / 60000), texto;
-    if (f === "vivo") texto = "¡La fiesta está en vivo!";
-    else if (f === "despues") texto = "¡Ya casi llega el 2027!";
-    else texto = "La fiesta empieza en " + Math.floor(paraFiesta / 60) + " h " + dos(paraFiesta % 60) + " min";
-    $("falta").innerHTML = texto;
+    var s = Math.ceil(falta / 1000);
+    $("h").innerHTML = dos(Math.floor(s / 3600));
+    $("m").innerHTML = dos(Math.floor(s % 3600 / 60));
+    $("s").innerHTML = dos(s % 60);
   }
 
-  /* ---- mensajes de la cinta ---- */
-  function mensajes(f) {
-    var base = ["Menú de fin de año $30 por persona", "Corte premium de 320 g a la parrilla", "Bebidas soft ilimitadas",
-      "Copa de espumante y 12 uvas", "18h00 Emilio Aymara", "19h00 Concurso de Viudas con grandes premios", "20h00 Rolando El Ídolo",
-      "Ritual de la Abundancia", "Cowboy o Tomahawk 700 g por $40", "4 personas o más: Año Viejo mini gratis", "Reservas: 098 742 7586"];
-    if (f === "antes") return ["SOLO HOY: reserve y reciba 2 embutidos en su plato", "Mañana 31 despedimos el año en Kingdom House", "Cupos limitados: no espere al último minuto"].concat(base);
-    if (f === "hoy") return ["¡ES HOY! La fiesta empieza a las 12h00", "¿Todavía sin plan? Reserve su mesa ahora"].concat(base);
-    if (f === "vivo") return ["¡La fiesta ya empezó! Quédese a vivirla", "Invite a los suyos y pida su mesa"].concat(base);
-    return ["Gracias por despedir el año con nosotros", "Kingdom House les desea un feliz 2027", "Que nunca falten el amor, la música y la unión familiar"];
+  var frases = [
+    "Que el 2027 llegue con salud, amor y prosperidad para su hogar.",
+    "Gracias por despedir el año con nosotros. Esta es su casa.",
+    "Que nunca falten el pan en la mesa ni la alegría en la familia.",
+    "12 uvas, 12 deseos: que todos se le cumplan.",
+    "Abundancia, trabajo y bendiciones en cada mes del nuevo año.",
+    "Brindemos por los que están y por los que llevamos en el corazón.",
+    "Que la música y la unión nos acompañen todo el año.",
+    "Deje atrás lo que pesó y reciba con fe todo lo bueno que viene."
+  ], n = 0;
+  function frase() {
+    var t = $("texto");
+    t.className = ""; t.innerHTML = frases[n++ % frases.length];
+    t.offsetWidth; t.className = "cambia";
   }
+
   function cinta() {
-    corre.style.webkitAnimation = corre.style.animation = "none";
-    corre.innerHTML = mensajes(fase()).join("&nbsp;&nbsp;&nbsp;★&nbsp;&nbsp;&nbsp;") + "&nbsp;&nbsp;&nbsp;★";
-    var seg = Math.round(corre.offsetWidth / 170);
-    corre.offsetWidth; // reinicia la animación
-    corre.style.webkitAnimation = "pasa " + seg + "s linear infinite";
-    corre.style.animation = "pasa " + seg + "s linear infinite";
+    var c = $("corre");
+    c.innerHTML = ["Kingdom House Restaurante Premium les desea un feliz y próspero 2027", "Emilio Aymara", "Rolando El Ídolo",
+      "Ritual de la Abundancia", "¡Que viva la fiesta!", "Salud, amor y prosperidad", "Gracias por ser parte de nuestra familia"
+    ].join("&nbsp;&nbsp;&nbsp;★&nbsp;&nbsp;&nbsp;") + "&nbsp;&nbsp;&nbsp;★";
+    var seg = Math.round(c.offsetWidth / 150);
+    c.style.webkitAnimation = c.style.animation = "pasa " + seg + "s linear infinite";
   }
 
-  /* ---- escenas ---- */
-  var escenas = todos(".escena"), i = -1, reloj, vigia, vueltaVideo = 0, faseActual = "";
-  function toca(n) {
-    var f = fase(), d = n.getAttribute("data-fases");
-    return d ? d.indexOf(f) >= 0 : f !== "despues"; // el video no lleva data-fases
-  }
-  function textos() {
-    var f = fase(), hoy = f !== "antes";
-    todos(".cuando").forEach(function (e) { e.innerHTML = hoy ? "Hoy" : "Mañana"; });
-    todos(".de").forEach(function (e) { e.innerHTML = hoy ? "de hoy" : "de mañana"; });
-    var h = (ahora() - quito(31, 0)) / 3600000;
-    todos("li[data-de]").forEach(function (e) {
-      var si = f === "vivo" && h >= Number(e.getAttribute("data-de")) && h < Number(e.getAttribute("data-a"));
-      if (si) e.classList.add("ahora"); else e.classList.remove("ahora");
-    });
-    if (f !== faseActual) { faseActual = f; cinta(); }
-  }
-  function mostrarEscena(n) {
-    clearTimeout(reloj); clearTimeout(vigia);
-    if (i >= 0) { escenas[i].classList.remove("on"); if (escenas[i].hasAttribute("data-video")) v.pause(); }
-    i = n; textos(); escenas[i].classList.add("on");
-    if (escenas[i].hasAttribute("data-video")) ponerVideo();
-    else if (!fija) reloj = setTimeout(avanzar, 9000);
-  }
-  function avanzar(paso) {
-    var n = i, k;
-    paso = paso === -1 ? -1 : 1;
-    for (k = 0; k < escenas.length; k++) {
-      n = (n + paso + escenas.length) % escenas.length;
-      if (toca(escenas[n])) break;
-    }
-    mostrarEscena(n);
-  }
-  /* un solo reproductor de video: muchos televisores no admiten dos a la vez */
-  function ponerVideo() {
-    var primero = ahora() < SIN_PROMO ? "fa26-gala-1.mp4" : "fa26-gala-1b.mp4";
-    var src = vueltaVideo++ % 2 ? "fa26-gala-2.mp4" : primero;
-    v.muted = true; v.setAttribute("src", src); v.load();
-    var p = v.play(); if (p && p["catch"]) p["catch"](function () {});
-    // si el televisor no logra reproducirlo, se sigue con las escenas
-    vigia = setTimeout(function () { if (v.paused || !v.currentTime) { if (!fija) avanzar(); } }, 8000);
-    if (!fija) reloj = setTimeout(avanzar, 65000);
-  }
-  v.addEventListener("ended", function () { if (!fija) avanzar(); });
-
-  /* ---- papel picado y fuegos ---- */
+  /* adornos */
   var colores = ["#f9d976", "#d4af37", "#ffffff", "#ff5a3c"];
-  for (var k = 0; k < 28; k++) {
-    var c = document.createElement("i"), dur = 7 + Math.random() * 8;
-    c.className = "papel";
-    c.style.left = Math.random() * 1900 + "px";
-    c.style.background = colores[k % 3];
-    c.style.webkitAnimationDuration = c.style.animationDuration = dur + "s";
-    c.style.webkitAnimationDelay = c.style.animationDelay = -Math.random() * dur + "s";
-    $("papeles").appendChild(c);
+  function nuevo(padre, clase) { var e = document.createElement("i"); e.className = clase; padre.appendChild(e); return e; }
+  function ritmo(e, dur) {
+    e.style.webkitAnimationDuration = e.style.animationDuration = dur + "s";
+    e.style.webkitAnimationDelay = e.style.animationDelay = -Math.random() * dur + "s";
   }
-  var ultima = 0;
-  function chispa(x, y, a, r, color) {
-    var c = document.createElement("i");
-    c.className = "chispa";
+  var k, c, d;
+  for (k = 0; k < 30; k++) {
+    c = nuevo($("fondo"), "luz"); d = 20 + Math.random() * 60;
+    c.style.width = c.style.height = d + "px";
+    c.style.left = Math.random() * 1880 + "px"; c.style.top = 500 + Math.random() * 560 + "px";
+    ritmo(c, 8 + Math.random() * 9);
+  }
+  for (k = 0; k < 34; k++) {
+    c = nuevo($("papeles"), "papel");
+    c.style.left = Math.random() * 1900 + "px"; c.style.background = colores[k % 4];
+    ritmo(c, 8 + Math.random() * 9);
+  }
+  for (k = 0; k < 32; k++) {
+    c = nuevo($("onda"), ""); c.style.left = k * 20 + "px";
+    ritmo(c, .35 + Math.random() * .55);
+  }
+
+  /* fuegos artificiales */
+  function chispa(padre, x, y, a, r, color) {
+    var c = nuevo(padre, "chispa");
     c.style.left = x + "px"; c.style.top = y + "px"; c.style.background = color;
-    feliz.appendChild(c);
     setTimeout(function () {
       c.style.webkitTransform = c.style.transform = "translate(" + Math.cos(a) * r + "px," + Math.sin(a) * r + "px)";
       c.style.opacity = 0;
     }, 40);
-    setTimeout(function () { feliz.removeChild(c); }, 2000);
+    setTimeout(function () { padre.removeChild(c); }, 2000);
   }
-  function celebrar() {
-    feliz.style.display = "block";
-    if (Date.now() - ultima < 600) return;
-    ultima = Date.now();
-    var color = colores[Math.floor(Math.random() * 4)], x = 200 + Math.random() * 1520, y = 150 + Math.random() * 650, r = 160 + Math.random() * 180;
-    for (var n = 0; n < 32; n++) chispa(x, y, n / 32 * 6.283, r, color);
+  function fuego() {
+    if (document.hidden) return;
+    var padre = feliz.style.display === "block" ? feliz : $("cielo");
+    var color = colores[Math.floor(Math.random() * 4)];
+    var x = Math.random() < .5 ? 80 + Math.random() * 640 : 1200 + Math.random() * 640;
+    var y = 90 + Math.random() * 330, r = 110 + Math.random() * 150;
+    for (var j = 0; j < 26; j++) chispa(padre, x, y, j / 26 * 6.283, r, color);
   }
+  setInterval(fuego, 1300);
+  setInterval(function () { if (feliz.style.display === "block") fuego(); }, 450);
 
-  /* ---- control remoto ---- */
+  /* música original generada en el propio televisor (apagada hasta que alguien la active) */
+  var audio = null, sonando = null, paso = 0;
+  var acordes = [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]];
+  function nota(f, cuando, dura, vol) {
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0, cuando);
+    g.gain.linearRampToValueAtTime(vol, cuando + .08);
+    g.gain.linearRampToValueAtTime(0, cuando + dura);
+    o.connect(g); g.connect(audio.destination); o.start(cuando); o.stop(cuando + dura);
+  }
+  function compas() {
+    var a = acordes[paso++ % 4], t = audio.currentTime + .05, j;
+    for (j = 0; j < 3; j++) nota(a[j], t, 3.2, .05);
+    for (j = 0; j < 8; j++) nota(a[[0, 1, 2, 1, 2, 0, 2, 1][j]] * (j === 5 ? 4 : 2), t + j * .4, .7, .06);
+  }
+  son.onclick = function () {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (sonando) { clearInterval(sonando); sonando = null; audio.close(); audio = null; son.innerHTML = "♫ Música: no"; return; }
+    audio = new Ctx(); compas(); sonando = setInterval(compas, 3200); son.innerHTML = "♫ Música: sí";
+  };
+
+  /* control remoto */
   var oculta;
-  function boton() { full.className = ""; clearTimeout(oculta); oculta = setTimeout(function () { full.className = "off"; }, 7000); }
+  function ver() { botones.className = ""; clearTimeout(oculta); oculta = setTimeout(function () { botones.className = "off"; }, 7000); }
   function despierta() { if (navigator.wakeLock) navigator.wakeLock.request("screen")["catch"](function () {}); }
   full.onclick = function () {
     var el = document.documentElement;
     var pedir = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
     if (pedir) pedir.call(el);
-    full.className = "off"; despierta();
+    despierta();
   };
-  document.addEventListener("mousemove", boton);
+  document.addEventListener("mousemove", ver);
   document.addEventListener("keydown", function (ev) {
-    boton();
-    if (ev.keyCode === 39) avanzar(1); else if (ev.keyCode === 37) avanzar(-1);
+    ver();
+    if (ev.keyCode === 39) son.focus(); else if (ev.keyCode === 37) full.focus();
   });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { despierta(); sincronizar(); } });
 
   tic(); setInterval(tic, 250);
-  setInterval(textos, 5000);
-  if (fija) mostrarEscena(Number(fija[1]) % escenas.length); else avanzar();
-  sincronizar(); setInterval(sincronizar, 300000);
-  despierta(); boton(); full.focus();
+  frase(); setInterval(frase, 8000);
+  cinta(); sincronizar(); setInterval(sincronizar, 300000);
+  despierta(); ver(); full.focus();
 })();
 </script>
 </body>
