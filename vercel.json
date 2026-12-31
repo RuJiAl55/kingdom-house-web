@@ -1,5 +1,7 @@
 { "rewrites": [
   { "source": "/pantalla", "destination": "/pantalla.html" },
   { "source": "/cocina", "destination": "/cocina.html" },
-  { "source": "/mesero", "destination": "/mesero.html" }
+  { "source": "/mesero", "destination": "/mesero.html" },
+  { "source": "/reservaciones", "destination": "/reservaciones.html" },
+  { "source": "/reservacioneskingdom", "destination": "/reservaciones.html" }
 ] }

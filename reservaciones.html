@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es-EC">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Reservaciones | Kingdom House</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d0a0c;color:#fff;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:9px;cursor:pointer;color:#fff;background:#332b31;padding:9px 14px;text-decoration:none;display:inline-block}
+input,select,textarea{font:inherit;width:100%;padding:10px;border-radius:8px;border:1px solid #4b3f47;background:#171215;color:#fff}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;background:#5a1426;border-bottom:4px solid #d4af37}
+h1{margin:0;font-size:23px;color:#f9d976;margin-right:auto}
+#estado{font-size:13px;color:#e8cfd6}
+h2{margin:22px 14px 8px;font-size:17px;color:#f9d976;text-transform:uppercase;letter-spacing:1px}
+#entrar{max-width:360px;margin:40px auto;padding:20px}
+#entrar input{margin-bottom:10px}
+#dias{display:flex;overflow-x:auto;gap:8px;padding:12px 14px}
+#dias button{white-space:nowrap;text-align:center;line-height:1.3}
+#dias button.sel{background:#f9d976;color:#1a1014}
+#dias small{display:block;font-weight:400}
+#cifras{display:flex;flex-wrap:wrap;gap:10px;padding:0 14px}
+.cifra{flex:1;min-width:130px;background:#1c161a;border:1px solid #43333c;border-radius:12px;padding:10px 12px}
+.cifra b{display:block;font-size:30px;color:#f9d976}.cifra span{font-size:12px;text-transform:uppercase;color:#b9a7b0}
+.lista{display:flex;flex-direction:column;gap:8px;padding:0 14px}
+.r{display:grid;grid-template-columns:86px minmax(170px,1.2fr) 70px minmax(220px,2fr) 150px minmax(150px,auto);gap:10px;align-items:start;background:#1c161a;border-radius:12px;padding:12px;border-left:6px solid #2fb567}
+.r.por_cerrar{border-left-color:#f0a500}.r.interesado{border-left-color:#6b7280}.r.llego{border-left-color:#3b82f6;opacity:.75}.r.cancelada{border-left-color:#b91c1c;opacity:.5}
+.r.nueva{animation:nueva 1.2s 6}
+@keyframes nueva{50%{background:#6b4e00}}
+.hora{font-size:22px;font-weight:800}.hora small{display:block;font-size:12px;font-weight:400;color:#b9a7b0}
+.nom{font-weight:800;font-size:18px}.r a{color:#9fd3ff}
+.pax{font-size:26px;font-weight:800;text-align:center}.pax small{display:block;font-size:11px;color:#b9a7b0;font-weight:400}
+.det{font-size:15px;line-height:1.4}.at{margin-top:5px;color:#ffd27a;font-size:14px}
+.din b{display:block;font-size:19px}.din .debe{color:#ff8f7a}.din .ok{color:#6ee7a0}.din small{color:#b9a7b0}
+.acc{display:flex;flex-wrap:wrap;gap:6px}.acc button,.acc .btn{padding:7px 10px;font-size:14px}
+.verde{background:#177a44}.rojo{background:#8d0f1c}
+.vacio{padding:14px;color:#9b8a93}
+#toasts{position:fixed;right:12px;bottom:12px;z-index:9;display:flex;flex-direction:column;gap:8px;max-width:340px}
+.toast{background:#f9d976;color:#1a1014;border-radius:10px;padding:12px 14px;font-weight:700;box-shadow:0 8px 24px #0009}
+dialog{width:min(560px,94vw);border:2px solid #d4af37;border-radius:14px;background:#1c161a;color:#fff;padding:18px}
+dialog::backdrop{background:#000b}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.campos label{font-size:13px;color:#d8c6cf}.campos .todo{grid-column:1/-1}
+[hidden]{display:none!important}
+@media(max-width:860px){.r{grid-template-columns:80px 1fr 60px}.det,.din,.acc{grid-column:1/-1}}
+@media print{body{background:#fff;color:#000}header button,#dias,.acc,#toasts{display:none}.r{background:#fff;border:1px solid #999;break-inside:avoid}h2,.cifra b,h1{color:#000}header{background:#fff;color:#000}.r a{color:#000}.cifra{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reservaciones Kingdom</h1>
+  <span id="estado"></span>
+  <button id="bAvisos" hidden>🔔 Activar avisos</button>
+  <button id="bNueva" class="verde" hidden>+ Nueva reserva</button>
+  <button id="bImprimir" hidden>Imprimir día</button>
+  <button id="bSalir" hidden>Salir</button>
+</header>
+
+<form id="entrar" hidden>
+  <p>Uso interno. Ingrese con su cuenta del panel administrador.</p>
+  <input id="email" type="email" autocomplete="username" placeholder="Correo" required>
+  <input id="pass" type="password" autocomplete="current-password" placeholder="Contraseña" required>
+  <button class="verde" type="submit">Entrar</button>
+  <p id="error" style="color:#ff8f7a"></p>
+</form>
+
+<div id="app" hidden>
+  <nav id="dias"></nav>
+  <div id="cifras"></div>
+  <div id="listas"></div>
+</div>
+<div id="toasts"></div>
+
+<dialog id="dlg">
+  <h2 style="margin:0 0 12px" id="dTitulo">Nueva reserva</h2>
+  <form id="ficha" class="campos">
+    <label>Fecha<input name="fecha" type="date" required></label>
+    <label>Hora de llegada<input name="llega" type="time"></label>
+    <label class="todo">Cliente<input name="cliente" required maxlength="120"></label>
+    <label>Teléfono<input name="telefono" maxlength="40"></label>
+    <label>Personas<input name="pax" type="number" min="0" max="500" value="2"></label>
+    <label>Total $<input name="total" type="number" min="0" step="0.01" placeholder="30 por persona"></label>
+    <label>Abonado $<input name="pagado" type="number" min="0" step="0.01" value="0"></label>
+    <label>Estado<select name="estado"><option value="confirmada">Confirmada (con abono)</option><option value="por_cerrar">Por cerrar (sin abono)</option><option value="interesado">Interesado</option><option value="llego">Ya llegó</option><option value="cancelada">Cancelada</option></select></label>
+    <label>Mesa<input name="mesa" maxlength="20"></label>
+    <label class="todo">Menú y requerimientos<textarea name="detalle" rows="3" maxlength="800"></textarea></label>
+    <label class="todo">Pendiente / atención<input name="atencion" maxlength="300"></label>
+    <div class="todo"><button class="verde" type="submit">Guardar</button> <button type="button" id="bCerrar">Cancelar</button></div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = n => "$" + (Math.round(n * 100) / 100).toLocaleString("es-EC");
+  const demo = /[?&]demo/.test(location.search); // ?demo: datos ficticios, sin base de datos
+  const hoy = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil" }).format(new Date());
+  const sb = demo ? null : supabase.createClient(SB.url, SB.key);
+  let filas = [], dia = "", conocidas = null, reloj = null, audio = null, editando = null, nuevas = new Set();
+
+  let ficticias = [
+    { id: 1, fecha: hoy(), llega: "18:00", cliente: "Cliente de ejemplo A", telefono: "099 000 0001", pax: 7, total: 210, pagado: 210, estado: "confirmada", detalle: "7 menús de fin de año", atencion: "", mesa: "", actualizada: "1" },
+    { id: 2, fecha: hoy(), llega: "19:00", cliente: "Cliente de ejemplo B", telefono: "099 000 0002", pax: 3, total: 90, pagado: 45, estado: "confirmada", detalle: "3 menús", atencion: "Falta saldo", mesa: "", actualizada: "1" },
+    { id: 3, fecha: hoy(), llega: "", cliente: "Cliente de ejemplo C", telefono: "099 000 0003", pax: 8, total: 240, pagado: 0, estado: "por_cerrar", detalle: "", atencion: "Pedir hora y abono", mesa: "", actualizada: "1" }
+  ];
+  const api = demo ? {
+    leer: async () => ({ data: ficticias.map(f => ({ ...f })) }),
+    cambiar: async (id, c) => { Object.assign(ficticias.find(f => f.id === id), c, { actualizada: String(Date.now()) }); return {}; },
+    crear: async c => { ficticias.push({ ...c, id: Date.now(), actualizada: String(Date.now()) }); return {}; }
+  } : {
+    leer: () => sb.from("kh_reservas").select("*").gte("fecha", "2026-12-30").order("fecha").order("llega").limit(1000),
+    cambiar: (id, c) => sb.from("kh_reservas").update(c).eq("id", id),
+    crear: c => sb.from("kh_reservas").insert(c)
+  };
+
+  const nombreDia = f => new Date(f + "T12:00:00-05:00").toLocaleDateString("es-EC", { weekday: "short", day: "numeric", month: "short", timeZone: "America/Guayaquil" });
+  const conAbono = r => r.estado === "confirmada" || r.estado === "llego";
+
+  function avisar(texto) {
+    const t = document.createElement("div"); t.className = "toast"; t.textContent = texto;
+    $("toasts").appendChild(t); setTimeout(() => t.remove(), 12000);
+    if (audio) [0, .25].forEach(d => { const o = audio.createOscillator(), g = audio.createGain(), n = audio.currentTime + d; o.frequency.value = 990; g.gain.setValueAtTime(.3, n); g.gain.exponentialRampToValueAtTime(.001, n + .2); o.connect(g); g.connect(audio.destination); o.start(n); o.stop(n + .21); });
+    if (window.Notification && Notification.permission === "granted") new Notification("Kingdom House", { body: texto });
+  }
+
+  async function cargar() {
+    const { data, error } = await api.leer();
+    if (error) { $("estado").textContent = "Sin conexión, reintentando…"; return; }
+    if (!data) return;
+    if (conocidas) data.forEach(r => {
+      const antes = conocidas.get(r.id);
+      if (!antes) { nuevas.add(r.id); avisar(`Nueva: ${r.cliente} · ${r.pax || "?"} pers. · ${nombreDia(r.fecha)} ${r.llega || ""}`); }
+      else if (antes.estado !== r.estado && r.estado === "confirmada") { nuevas.add(r.id); avisar(`Confirmada: ${r.cliente} · ${r.pax} pers.`); }
+      else if (Number(r.pagado) > Number(antes.pagado)) { nuevas.add(r.id); avisar(`Abono de ${money(r.pagado - antes.pagado)}: ${r.cliente}`); }
+    });
+    const cambio = !conocidas || JSON.stringify(data) !== JSON.stringify(filas);
+    filas = data; conocidas = new Map(data.map(r => [r.id, r]));
+    $("estado").textContent = "● En vivo · " + new Date().toLocaleTimeString("es-EC", { timeZone: "America/Guayaquil" }) + (demo ? " · DEMOSTRACIÓN" : "");
+    if (cambio) pintar();
+  }
+
+  function tarjeta(r) {
+    const tel = String(r.telefono || "").replace(/\D/g, ""), wa = tel.length === 10 && tel[0] === "0" ? "593" + tel.slice(1) : "";
+    const debe = Math.max(0, Number(r.total || 0) - Number(r.pagado || 0));
+    const texto = `Hola, le saluda Kingdom House. Su reserva: ${nombreDia(r.fecha)}, ${r.pax} personas, total ${money(r.total || r.pax * 30)}. Para confirmar necesitamos su hora de llegada y el abono de ${money((r.total || r.pax * 30) / 2)}.`;
+    let dinero;
+    if (conAbono(r)) dinero = `<b class="${debe ? "debe" : "ok"}">${debe ? "Cobrar " + money(debe) : "Pagado"}</b><small>Abonó ${money(r.pagado || 0)} de ${money(r.total || 0)}</small>`;
+    else dinero = r.pax ? `<b>${money(r.total || r.pax * 30)}</b><small>Abono 50 %: ${money((r.total || r.pax * 30) / 2)}</small>` : "<small>Falta saber cuántos son</small>";
+    const b = (a, t, c) => `<button class="${c || ""}" data-a="${a}" data-id="${r.id}">${t}</button>`;
+    return `<article class="r ${esc(r.estado)}${nuevas.has(r.id) ? " nueva" : ""}">
+      <div class="hora">${esc(r.llega ? r.llega.slice(0, 5) : "—")}<small>${r.mesa ? "Mesa " + esc(r.mesa) : "sin mesa"}</small></div>
+      <div><div class="nom">${esc(r.cliente)}</div>${tel.length > 8 ? `<a href="tel:${tel}">${esc(r.telefono)}</a>` : esc(r.telefono)}</div>
+      <div class="pax">${r.pax || "?"}<small>pers.</small></div>
+      <div class="det">${esc(r.detalle)}${r.atencion ? `<div class="at">⚠ ${esc(r.atencion)}</div>` : ""}</div>
+      <div class="din">${dinero}</div>
+      <div class="acc">${r.estado === "confirmada" ? b("llego", "Llegó", "verde") + (debe ? b("cobrado", "Saldo cobrado") : "") : ""}${r.estado === "por_cerrar" || r.estado === "interesado" ? b("abono", "Registrar abono", "verde") : ""}${wa && !conAbono(r) ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(texto)}">WhatsApp</a>` : ""}${b("editar", "Editar")}</div>
+    </article>`;
+  }
+
+  function pintar() {
+    const fechas = [...new Set(filas.map(r => r.fecha).concat([hoy()]))];
+    for (let d = 1; d <= 5; d++) fechas.push("2027-01-0" + d);
+    const dias = [...new Set(fechas)].sort();
+    if (!dia) dia = hoy();
+    $("dias").innerHTML = dias.map(f => {
+      const c = filas.filter(r => r.fecha === f && conAbono(r)), p = c.reduce((s, r) => s + Number(r.pax || 0), 0);
+      return `<button data-dia="${f}" class="${f === dia ? "sel" : ""}">${f === hoy() ? "HOY · " : ""}${esc(nombreDia(f))}<small>${c.length} mesas · ${p} pers.</small></button>`;
+    }).join("");
+    const del = filas.filter(r => r.fecha === dia);
+    const conf = del.filter(conAbono), cerrar = del.filter(r => r.estado === "por_cerrar"), inter = del.filter(r => r.estado === "interesado"), canc = del.filter(r => r.estado === "cancelada");
+    const suma = (l, f) => l.reduce((s, r) => s + Number(f(r) || 0), 0);
+    $("cifras").innerHTML = [[conf.length, "mesas confirmadas"], [suma(conf, r => r.pax), "personas"], [money(suma(conf, r => r.pagado)), "ya pagado"], [money(suma(conf, r => Math.max(0, r.total - r.pagado))), "por cobrar"], [suma(cerrar, r => r.pax), `personas por cerrar (${cerrar.length} grupos)`]]
+      .map(x => `<div class="cifra"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+    const bloque = (titulo, l, vacio) => l.length || vacio ? `<h2>${titulo} (${l.length})</h2><div class="lista">${l.map(tarjeta).join("") || `<div class="vacio">${vacio}</div>`}</div>` : "";
+    $("listas").innerHTML = bloque("Confirmadas", conf, "No hay reservas con abono para este día.") + bloque("Por cerrar (sin abono)", cerrar) + bloque("Interesados", inter) + bloque("Canceladas", canc);
+  }
+
+  function abrirFicha(r) {
+    editando = r || null;
+    const f = $("ficha"); f.reset();
+    $("dTitulo").textContent = r ? "Editar reserva" : "Nueva reserva";
+    f.fecha.value = r ? r.fecha : dia || hoy();
+    if (r) ["llega", "cliente", "telefono", "pax", "total", "pagado", "estado", "mesa", "detalle", "atencion"].forEach(k => f[k].value = k === "llega" ? (r[k] || "").slice(0, 5) : r[k] == null ? "" : r[k]);
+    $("dlg").showModal();
+  }
+
+  $("ficha").onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target, v = k => f[k].value.trim();
+    const c = { fecha: v("fecha"), llega: v("llega"), cliente: v("cliente"), telefono: v("telefono"), pax: Number(v("pax") || 0), total: Number(v("total") || Number(v("pax") || 0) * 30), pagado: Number(v("pagado") || 0), estado: v("estado"), mesa: v("mesa"), detalle: v("detalle"), atencion: v("atencion") };
+    const { error } = editando ? await api.cambiar(editando.id, c) : await api.crear(c);
+    if (error) return avisar("No se guardó. Intente otra vez.");
+    $("dlg").close(); dia = c.fecha; await cargar(); pintar();
+  };
+  $("bCerrar").onclick = () => $("dlg").close();
+  $("bNueva").onclick = () => abrirFicha();
+  $("bImprimir").onclick = () => print();
+  $("bAvisos").onclick = () => {
+    const A = window.AudioContext || window.webkitAudioContext; audio = audio || new A(); audio.resume();
+    if (window.Notification && Notification.permission === "default") Notification.requestPermission();
+    $("bAvisos").textContent = "🔔 Avisos activados"; avisar("Avisos activados en este equipo");
+  };
+  document.addEventListener("click", async e => {
+    const d = e.target.closest("[data-dia]"); if (d) { dia = d.dataset.dia; pintar(); return; }
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const r = filas.find(x => String(x.id) === b.dataset.id); if (!r) return;
+    const a = b.dataset.a;
+    if (a === "editar") return abrirFicha(r);
+    if (a === "abono") { abrirFicha(r); $("ficha").estado.value = "confirmada"; $("ficha").pagado.value = (r.total || r.pax * 30) / 2; return; }
+    if (a === "cobrado" && !confirm(`¿Confirma que cobró ${money(r.total - r.pagado)} a ${r.cliente}?`)) return;
+    b.disabled = true;
+    const { error } = await api.cambiar(r.id, a === "llego" ? { estado: "llego" } : { pagado: r.total });
+    if (error) { b.disabled = false; return avisar("No se guardó. Intente otra vez."); }
+    cargar();
+  });
+
+  function abrir() {
+    $("entrar").hidden = true; $("app").hidden = false;
+    ["bAvisos", "bNueva", "bImprimir"].forEach(i => $(i).hidden = false);
+    $("bSalir").hidden = demo;
+    cargar(); clearInterval(reloj); reloj = setInterval(cargar, 8000);
+  }
+  async function comprobar() {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) { $("entrar").hidden = false; return; }
+    const a = await sb.from("admins").select("role").eq("user_id", data.session.user.id).maybeSingle();
+    if (!a.data) { $("entrar").hidden = false; $("error").textContent = "Su cuenta no tiene permiso para ver las reservas."; await sb.auth.signOut(); return; }
+    abrir();
+  }
+  $("entrar").onsubmit = async e => {
+    e.preventDefault(); $("error").textContent = "";
+    const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value });
+    if (error) { $("error").textContent = "Correo o contraseña incorrectos."; return; }
+    $("pass").value = ""; comprobar();
+  };
+  $("bSalir").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+  if (demo) abrir(); else comprobar();
+})();
+</script>
+</body>
+</html>
