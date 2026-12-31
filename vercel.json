@@ -1,5 +1,5 @@
-{
-  "rewrites": [
-    { "source": "/pantalla", "destination": "/pantalla.html" }
-  ]
-}
+{ "rewrites": [
+  { "source": "/pantalla", "destination": "/pantalla.html" },
+  { "source": "/cocina", "destination": "/cocina.html" },
+  { "source": "/mesero", "destination": "/mesero.html" }
+] }

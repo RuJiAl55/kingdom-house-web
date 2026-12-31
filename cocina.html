@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es-EC">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cocina | Kingdom House</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d12;color:#fff;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;cursor:pointer;color:#fff;background:#2a3040;padding:10px 16px}
+button:active{-webkit-transform:scale(.95);transform:scale(.95)}
+button:focus{outline:3px solid #fff}
+header{display:flex;flex-wrap:wrap;align-items:center;padding:10px 14px;background:#141824;border-bottom:4px solid #d4af37}
+h1{margin:0 18px 0 0;font-size:26px;color:#f9d976}
+.dato{margin-right:18px;text-align:center}.dato b{display:block;font-size:28px;line-height:1.1}.dato span{font-size:12px;text-transform:uppercase;color:#aab}
+.botones{margin-left:auto}.botones button{margin:3px}
+#aviso{display:none;padding:8px 14px;background:#b3121f;font-weight:700;text-align:center}
+#resumen{padding:10px 14px 4px;background:#10131c}
+#resumen h2,#listos h2{margin:0 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:2px;color:#f9d976}
+#resumen button{margin:0 8px 8px 0;font-size:22px;background:#242a3a;border:2px solid #39415a}
+#resumen button b{font-size:30px;color:#f9d976;margin-right:8px}
+#resumen button.sel{background:#f9d976;color:#111}#resumen button.sel b{color:#111}
+main{display:flex;align-items:flex-start;padding:10px}
+#mesas{flex:1;display:flex;flex-wrap:wrap;align-items:flex-start}
+.mesa{width:330px;margin:6px;background:#171b27;border-radius:14px;overflow:hidden;border:3px solid #1f9d55}
+.mesa.media{border-color:#e0a100}.mesa.tarde{border-color:#ff3b30;-webkit-animation:urge 1s infinite;animation:urge 1s infinite}
+.cab{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#1f9d55}
+.media .cab{background:#e0a100;color:#111}.tarde .cab{background:#d11f16}
+.cab b{font-size:30px}.cab .t{font-size:34px;font-weight:800}
+.turno{padding:4px 12px;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:#000}
+.nota{padding:8px 12px;background:#4a3b00;color:#ffe58a;font-weight:700}
+.linea{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 12px;border-top:1px solid #2b3144}
+.linea .n{font-size:21px;font-weight:700;line-height:1.2;margin-right:8px}.linea .n i{font-style:normal;font-size:30px;color:#f9d976;margin-right:6px}
+.linea button{min-width:92px;min-height:58px;font-size:20px;background:#178a46}
+.linea.sel{background:#4b4214}
+.todo{width:100%;border-radius:0;padding:14px;background:#2a3040;font-size:17px}
+#listos{width:300px;margin:6px;padding:10px;background:#0f2a1b;border:2px solid #1f9d55;border-radius:14px}
+.listo{display:flex;align-items:center;justify-content:space-between;background:#14372a;border-radius:10px;padding:8px;margin-bottom:8px}
+.listo div{font-size:17px;font-weight:700}.listo small{display:block;color:#9fe0bb;font-weight:400}
+.listo button{padding:9px 10px;margin-left:4px;font-size:14px}
+.vacio{margin:40px auto;color:#8a93ab;font-size:22px;text-align:center}
+@-webkit-keyframes urge{50%{box-shadow:0 0 26px 6px #ff3b30}}
+@keyframes urge{50%{box-shadow:0 0 26px 6px #ff3b30}}
+@media(max-width:760px){main{display:block}#listos{width:auto}.mesa{width:100%}.botones{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>👨‍🍳 Cocina</h1>
+  <div class="dato"><b id="cPend">0</b><span>platos por salir</span></div>
+  <div class="dato"><b id="cMesas">0</b><span>mesas</span></div>
+  <div class="dato"><b id="cVieja">0:00</b><span>espera más larga</span></div>
+  <div class="botones">
+    <button id="bSonido" style="background:#b3121f">🔔 Activar sonido</button>
+    <button id="bSimular">▶ Probar: 5 mesas</button>
+    <button id="bVaciar">Vaciar tablero</button>
+  </div>
+</header>
+<div id="aviso"></div>
+<section id="resumen"><h2>Preparar ahora (todas las mesas)</h2><div id="chips"></div></section>
+<main>
+  <div id="mesas"></div>
+  <aside id="listos"><h2>Listos para servir</h2><div id="lista"></div></aside>
+</main>
+<script src="config.js"></script>
+<script src="comandas.js"></script>
+<script>
+(function () {
+  var C = window.COMANDAS, esc = C.esc;
+  function $(id) { return document.getElementById(id); }
+  var comandas = [], firma = "", desfase = 0, sel = "", vistas = null, conectado = false;
+  var prueba = /[?&]rapido/.test(location.search), AMARILLO = (prueba ? 1 : 8) * 60000, ROJO = (prueba ? 2 : 15) * 60000;
+
+  function ms(v) { return typeof v === "number" ? v : Date.parse(v); }
+  function aviso(t) { $("aviso").style.display = t ? "block" : "none"; $("aviso").innerHTML = t; }
+  function cargar() {
+    C.llamar("kh_cocina_estado", {}, function (r) {
+      conectado = true; desfase = ms(r.ahora) - Date.now();
+      aviso(C.demo ? "MODO DEMOSTRACIÓN: los pedidos solo se ven en este equipo" : "");
+      var f = JSON.stringify(r.comandas);
+      if (f === firma) return;
+      firma = f; comandas = r.comandas;
+      var nuevas = vistas && comandas.some(function (c) { return !vistas[c.id]; });
+      vistas = vistas || {}; comandas.forEach(function (c) { vistas[c.id] = 1; });
+      pintar();
+      if (nuevas) C.sonar(3);
+    }, function () { conectado = false; aviso("SIN CONEXIÓN — los pedidos pueden no estar al día. Reintentando…"); });
+  }
+
+  // el resumen suma el plato sin importar la guarnición elegida
+  function base(n) { return n.replace(/ \(.*\)$/, ""); }
+  function agrupar(platos) {
+    var g = [], m = {};
+    platos.forEach(function (p) { if (!m[p.plato]) { m[p.plato] = { plato: p.plato, ids: [] }; g.push(m[p.plato]); } m[p.plato].ids.push(p.id); });
+    return g;
+  }
+  function pintar() {
+    var total = {}, pend = 0, html = "", listos = "", n = 0;
+    comandas.forEach(function (c) {
+      var faltan = c.platos.filter(function (p) { return !p.listo; });
+      c.platos.filter(function (p) { return p.listo && !p.servido; }).forEach(function (p) {
+        listos = '<div class="listo"><div>' + esc(p.plato) + "<small>Mesa " + c.mesa + '</small></div><span><button data-ids="' + p.id + '" data-e="pendiente" aria-label="Deshacer">↩</button><button data-ids="' + p.id + '" data-e="servido" style="background:#178a46">Entregado</button></span></div>' + listos;
+      });
+      if (!faltan.length) return;
+      n++; pend += faltan.length;
+      faltan.forEach(function (p) { total[base(p.plato)] = (total[base(p.plato)] || 0) + 1; });
+      html += '<article class="mesa" data-t="' + ms(c.creada) + '"><div class="turno">' + (n === 1 ? "⚡ Sale primero" : n + ".º en la fila") + " · " + (c.platos.length - faltan.length) + " de " + c.platos.length + ' listos</div><div class="cab"><b>Mesa ' + c.mesa + '</b><span class="t"></span></div>' +
+        (c.nota ? '<div class="nota">📝 ' + esc(c.nota) + "</div>" : "");
+      agrupar(faltan).forEach(function (l) {
+        html += '<div class="linea' + (base(l.plato) === sel ? " sel" : "") + '"><span class="n"><i>' + l.ids.length + "×</i>" + esc(l.plato) + '</span><button data-ids="' + l.ids[0] + '" data-e="listo">✓ 1 listo</button></div>';
+      });
+      html += '<button class="todo" data-ids="' + faltan.map(function (p) { return p.id; }).join(",") + '" data-e="listo">Toda la mesa lista</button></article>';
+    });
+    $("mesas").innerHTML = html || '<div class="vacio">Sin pedidos pendientes.<br>Los pedidos de los meseros aparecen aquí al instante.</div>';
+    $("lista").innerHTML = listos || '<div style="color:#9fe0bb">Aún nada por llevar.</div>';
+    $("chips").innerHTML = Object.keys(total).sort(function (a, b) { return total[b] - total[a]; }).map(function (k) {
+      return '<button data-plato="' + esc(k) + '" class="' + (k === sel ? "sel" : "") + '"><b>' + total[k] + "</b>" + esc(k) + "</button>";
+    }).join("") || '<div style="color:#8a93ab;padding-bottom:8px">Todo al día ✓</div>';
+    $("cPend").innerHTML = pend; $("cMesas").innerHTML = n;
+    tiempos();
+  }
+  function tiempos() {
+    var ahora = Date.now() + desfase, mayor = 0, lista = document.querySelectorAll(".mesa");
+    for (var i = 0; i < lista.length; i++) {
+      var d = ahora - Number(lista[i].getAttribute("data-t"));
+      mayor = Math.max(mayor, d);
+      lista[i].querySelector(".t").innerHTML = C.reloj(d);
+      lista[i].className = "mesa" + (d >= ROJO ? " tarde" : d >= AMARILLO ? " media" : "");
+    }
+    $("cVieja").innerHTML = C.reloj(mayor);
+  }
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target; while (b && b.tagName !== "BUTTON") b = b.parentNode;
+    if (!b) return;
+    if (b.getAttribute("data-plato") !== null) { sel = sel === b.getAttribute("data-plato") ? "" : b.getAttribute("data-plato"); pintar(); return; }
+    var ids = b.getAttribute("data-ids");
+    if (!ids) return;
+    b.disabled = true;
+    C.llamar("kh_cocina_marcar", { p_ids: ids.split(",").map(Number), p_estado: b.getAttribute("data-e") }, cargar,
+      function () { b.disabled = false; aviso("No se guardó. Toque otra vez."); });
+  });
+
+  $("bSonido").onclick = function () { C.activarSonido(); this.innerHTML = "🔔 Sonido activado"; this.style.background = "#178a46"; };
+  $("bSimular").onclick = function () {
+    if (!confirm("Esto crea 5 pedidos de PRUEBA (10 picañas, 5 hamburguesas, 3 papas Kingdom). ¿Continuar?")) return;
+    var H = "Hamburguesa King Premium", mesas = [[2, 3, 1, 0], [4, 2, 2, 0], [5, 2, 0, 1], [7, 2, 1, 1], [9, 1, 1, 1]], k = 0;
+    (function uno() {
+      var m = mesas[k++]; if (!m) return;
+      var items = [{ plato: "Picaña", cant: m[1] }, { plato: H, cant: m[2] }, { plato: "Papa Kingdom", cant: m[3] }].filter(function (i) { return i.cant; });
+      C.llamar("kh_cocina_pedir", { p_mesa: m[0], p_items: items, p_nota: "PRUEBA" }, function () { cargar(); uno(); }, function () { aviso("No se pudo crear la prueba."); });
+    })();
+  };
+  $("bVaciar").onclick = function () {
+    var ids = [];
+    comandas.forEach(function (c) { c.platos.forEach(function (p) { if (!p.servido) ids.push(p.id); }); });
+    if (ids.length && confirm("Se quitarán del tablero " + ids.length + " platos. ¿Vaciar?")) C.llamar("kh_cocina_marcar", { p_ids: ids, p_estado: "servido" }, cargar);
+  };
+
+  cargar(); setInterval(cargar, 2000); setInterval(tiempos, 1000);
+  window.addEventListener("storage", cargar);
+})();
+</script>
+</body>
+</html>

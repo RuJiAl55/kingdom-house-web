@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es-EC">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>Mesero | Kingdom House</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding-bottom:210px;background:#0b0d12;color:#fff;font-family:"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;cursor:pointer;color:#fff;background:#2a3040;padding:10px 14px}
+header{padding:10px 12px;background:#141824;border-bottom:3px solid #d4af37}
+h1{margin:0;font-size:21px;color:#f9d976}
+h2{margin:14px 12px 8px;font-size:14px;text-transform:uppercase;letter-spacing:2px;color:#f9d976}
+#aviso{display:none;padding:8px 12px;background:#b3121f;font-weight:700}
+#listos{margin:0 12px}
+.listo{display:flex;justify-content:space-between;align-items:center;background:#14452c;border:2px solid #2fd178;border-radius:10px;padding:8px 10px;margin-top:8px;font-weight:700}
+.listo button{background:#178a46}
+.mesas{display:flex;flex-wrap:wrap;padding:0 8px}.mesas button{width:50px;height:46px;margin:4px;padding:0}
+.mesas button.sel,.cats button.sel{background:#f9d976;color:#111}
+.cats{display:flex;overflow-x:auto;padding:0 12px 8px}.cats button{white-space:nowrap;margin-right:8px}
+#buscar{width:calc(100% - 24px);margin:0 12px 8px;padding:12px;border-radius:10px;border:1px solid #39415a;background:#171b27;color:#fff;font-size:16px}
+.plato{display:flex;justify-content:space-between;align-items:center;margin:0 12px 8px;padding:8px 8px 8px 12px;background:#171b27;border-radius:10px;font-weight:700}
+.plato span{display:flex;align-items:center}.plato b{display:inline-block;min-width:34px;text-align:center;font-size:20px;color:#f9d976}
+.plato button{width:46px;height:44px;font-size:22px;padding:0}.plato .mas{background:#178a46}
+footer{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;background:#141824;border-top:3px solid #d4af37}
+#detalle{max-height:66px;overflow:auto;font-size:14px;margin-bottom:6px}
+#nota{width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #39415a;background:#0b0d12;color:#fff;font-size:16px}
+#enviar{width:100%;padding:15px;font-size:19px;background:#b3121f}#enviar:disabled{background:#3a3f4e;color:#99a}
+</style>
+</head>
+<body>
+<header><h1>Toma de pedidos · Mesero</h1></header>
+<div id="aviso"></div>
+<div id="listos"></div>
+<h2>1. Mesa</h2><div class="mesas" id="mesas"></div>
+<h2>2. Platos</h2>
+<input id="buscar" type="search" placeholder="Buscar: picaña, papa, limonada…">
+<div class="cats" id="cats"></div>
+<div id="platos"></div>
+<footer>
+  <div id="detalle">Elija la mesa y agregue platos.</div>
+  <input id="nota" maxlength="120" placeholder="Nota para cocina (término, sin cebolla…)">
+  <button id="enviar" disabled>Enviar a cocina</button>
+</footer>
+<script>window.KH = window.KH || {};</script>
+<script src="config.js"></script>
+<script src="menu.js"></script>
+<script src="live.js"></script>
+<script src="comandas.js"></script>
+<script>
+(function () {
+  var C = window.COMANDAS, esc = C.esc;
+  function $(id) { return document.getElementById(id); }
+  var mesa = 0, cat = "", pedido = {}, carta = [], conocidos = null, enviando = false;
+  var FIJOS = ["Picaña", "Hamburguesa King Premium", "Papa Kingdom", "Costillas de cerdo", "Lomo fino", "Parrillada individual", "Alitas (8 unidades)", "Limonada"];
+
+  function armarCarta() {
+    var M = window.MENU;
+    carta = [];
+    M.items.forEach(function (i) {
+      if (i.available === false) return;
+      var nombre = (i.cat === "hamburguesas" && i.name.indexOf("Boom") !== 0 ? "Hamburguesa " : "") + i.name;
+      if (i.opts && i.opts.length) i.opts.forEach(function (o) { carta.push({ n: nombre + " (" + o.l + ")", cat: i.cat }); });
+      else carta.push({ n: nombre, cat: i.cat });
+    });
+    $("cats").innerHTML = '<button data-cat="" class="sel">⭐ Más pedidos</button>' + M.cats.map(function (c) { return '<button data-cat="' + c.id + '">' + esc(c.name) + "</button>"; }).join("");
+    pintarPlatos();
+  }
+  function fila(n) {
+    var q = pedido[n] || 0;
+    return '<div class="plato">' + esc(n) + "<span>" + (q ? '<button data-p="' + esc(n) + '" data-d="-1">−</button><b>' + q + "</b>" : "") + '<button class="mas" data-p="' + esc(n) + '" data-d="1">+</button></span></div>';
+  }
+  function pintarPlatos() {
+    var t = $("buscar").value.trim().toLowerCase(), lista;
+    if (t) lista = carta.filter(function (x) { return x.n.toLowerCase().indexOf(t) >= 0; });
+    else if (cat) lista = carta.filter(function (x) { return x.cat === cat; });
+    else lista = FIJOS.map(function (f) { return carta.filter(function (x) { return x.n === f || x.n.indexOf(f + " (") === 0; })[0]; }).filter(Boolean);
+    $("platos").innerHTML = lista.map(function (x) { return fila(x.n); }).join("") || '<div style="margin:12px">Sin resultados.</div>';
+  }
+  function pintarPie() {
+    var ks = Object.keys(pedido), n = ks.reduce(function (s, k) { return s + pedido[k]; }, 0);
+    $("detalle").innerHTML = ks.length ? ks.map(function (k) { return pedido[k] + " × " + esc(k); }).join(" · ") : "Elija la mesa y agregue platos.";
+    $("enviar").disabled = enviando || !mesa || !n;
+    $("enviar").innerHTML = enviando ? "Enviando…" : "Enviar a cocina" + (mesa ? " · Mesa " + mesa : "") + (n ? " (" + n + ")" : "");
+  }
+  function aviso(t, bien) { var a = $("aviso"); a.style.display = t ? "block" : "none"; a.style.background = bien ? "#178a46" : "#b3121f"; a.innerHTML = t; }
+
+  var botones = "";
+  for (var i = 1; i <= 20; i++) botones += '<button data-mesa="' + i + '">' + i + "</button>";
+  $("mesas").innerHTML = botones;
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target; while (b && b.tagName !== "BUTTON") b = b.parentNode;
+    if (!b) return;
+    var m = b.getAttribute("data-mesa"), c = b.getAttribute("data-cat"), p = b.getAttribute("data-p"), ids = b.getAttribute("data-ids");
+    if (m) {
+      mesa = Number(m);
+      Array.prototype.forEach.call($("mesas").children, function (x) { x.className = x === b ? "sel" : ""; });
+    } else if (c !== null) {
+      cat = c; $("buscar").value = "";
+      Array.prototype.forEach.call($("cats").children, function (x) { x.className = x === b ? "sel" : ""; });
+      pintarPlatos();
+    } else if (p !== null) {
+      pedido[p] = Math.max(0, (pedido[p] || 0) + Number(b.getAttribute("data-d")));
+      if (!pedido[p]) delete pedido[p];
+      pintarPlatos();
+    } else if (ids) {
+      b.disabled = true;
+      C.llamar("kh_cocina_marcar", { p_ids: ids.split(",").map(Number), p_estado: "servido" }, revisar, function () { b.disabled = false; });
+      return;
+    }
+    pintarPie();
+  });
+  $("buscar").oninput = pintarPlatos;
+  $("enviar").onclick = function () {
+    C.activarSonido();
+    var items = Object.keys(pedido).map(function (k) { return { plato: k, cant: pedido[k] }; });
+    enviando = true; pintarPie();
+    C.llamar("kh_cocina_pedir", { p_mesa: mesa, p_items: items, p_nota: $("nota").value.trim() }, function () {
+      enviando = false; aviso("✓ Pedido de la mesa " + mesa + " enviado a cocina", true);
+      setTimeout(function () { aviso(""); }, 4000);
+      pedido = {}; $("nota").value = ""; pintarPlatos(); pintarPie(); window.scrollTo(0, 0);
+    }, function () { enviando = false; pintarPie(); aviso("No se envió. Revise el internet y toque Enviar otra vez."); });
+  };
+
+  function revisar() {
+    C.llamar("kh_cocina_estado", {}, function (r) {
+      var html = "", nuevos = false, ahora = {};
+      r.comandas.forEach(function (c) {
+        var g = {};
+        c.platos.forEach(function (p) {
+          if (!p.listo || p.servido) return;
+          (g[p.plato] = g[p.plato] || []).push(p.id);
+          if (conocidos && !conocidos[p.id]) nuevos = true;
+          ahora[p.id] = 1;
+        });
+        Object.keys(g).forEach(function (k) {
+          html += '<div class="listo"><span>🔔 Mesa ' + c.mesa + " · " + g[k].length + " × " + esc(k) + '</span><button data-ids="' + g[k].join(",") + '">Entregado</button></div>';
+        });
+      });
+      conocidos = ahora;
+      $("listos").innerHTML = html ? '<h2 style="margin-left:0">¡Listo para llevar!</h2>' + html : "";
+      if (nuevos) { C.sonar(2); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
+    });
+  }
+
+  window.MENU_READY.then(armarCarta, armarCarta);
+  pintarPie(); revisar(); setInterval(revisar, 2500);
+})();
+</script>
+</body>
+</html>
