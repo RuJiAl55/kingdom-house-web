@@ -52,6 +52,16 @@ h1{font-size:92px;line-height:1.06;text-transform:uppercase;color:#f9d976;text-s
 #feliz h2{font-size:64px;margin-top:20px;color:#fff8ea}
 #feliz p{font-size:42px;margin-top:40px}
 
+/* presentación en grande del artista que está en el escenario */
+#show{z-index:2;display:none;position:absolute;left:0;top:0;width:1920px;height:988px;overflow:hidden;background:#12040c;background:radial-gradient(ellipse at 28% 50%,#6a1534 0%,#1c0c2e 50%,#05040d 85%)}
+#show img{position:absolute;left:90px;bottom:0;width:730px}
+#show .texto{position:absolute;left:860px;top:90px;width:1000px;text-align:center}
+#show .antes{font-size:38px;letter-spacing:8px;text-transform:uppercase;color:#ffe9b0}
+#show h1{font-size:146px;line-height:1.06;margin-top:16px}
+#show .sub{display:inline-block;margin-top:34px;padding:14px 44px;border-radius:60px;background:#b3121f;border:3px solid #f9d976;font-size:34px;letter-spacing:6px;text-transform:uppercase}
+#show .falta{margin-top:36px;font-size:30px;letter-spacing:4px;text-transform:uppercase}
+#show .falta b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:150px;line-height:176px;letter-spacing:2px;color:#f9d976;white-space:nowrap}
+
 #botones{z-index:4;position:absolute;left:20px;top:20px;white-space:nowrap}
 #botones.off{opacity:0}
 button{font:800 24px Montserrat,Arial,sans-serif;color:#fff;background:#05040d;border:3px solid #f9d976;border-radius:50px;padding:10px 24px;margin-right:12px;cursor:pointer}
@@ -115,6 +125,16 @@ button:focus{background:#b3121f;outline:4px solid #fff}
     <div id="mensaje"><div id="texto"></div></div>
   </div>
 
+  <div id="show">
+    <img src="noche-emilio.png" alt="Emilio Aymara">
+    <div class="texto">
+      <p class="antes">En el escenario</p>
+      <h1>Emilio<br>Aymara</h1>
+      <div class="sub">Presentación estelar</div>
+      <p class="falta">Para recibir el 2027 faltan<b id="resta">--:--:--</b></p>
+    </div>
+  </div>
+
   <div id="onda"></div>
   <div class="capa" id="papeles"></div>
   <div id="cinta"><div id="corre"></div></div>
@@ -176,7 +196,10 @@ button:focus{background:#b3121f;outline:4px solid #fff}
     $("rolando").className = "artista" + (hora >= 20 && hora < 21 ? " escena" : "");
     if (falta <= 0) { feliz.style.display = "block"; return; }
     feliz.style.display = "none";
+    /* Emilio en grande hasta las 23h00; luego vuelve sola la pantalla normal */
+    $("show").style.display = t < quito(31, 23) ? "block" : "none";
     var s = Math.ceil(falta / 1000);
+    $("resta").innerHTML = dos(Math.floor(s / 3600)) + ":" + dos(Math.floor(s % 3600 / 60)) + ":" + dos(s % 60);
     $("h").innerHTML = dos(Math.floor(s / 3600));
     $("m").innerHTML = dos(Math.floor(s % 3600 / 60));
     $("s").innerHTML = dos(s % 60);
