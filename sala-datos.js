@@ -45,16 +45,18 @@ var K = (function(){
     if(document.getElementById("kh-entrar")) return;
     var f=document.createElement("form"); f.id="kh-entrar";
     f.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;background:#0b0907;overflow:auto;padding:40px 20px;text-align:center";
-    f.innerHTML='<div style="max-width:340px;margin:auto"><div class="logo"></div><h1>KINGDOM APP</h1><p style="margin:10px 0">Ingrese con la cuenta del panel de reservaciones</p>'+
-      '<input id="kh-correo" type="email" placeholder="Correo" autocomplete="username" required style="width:100%;padding:12px;margin:6px 0;background:#17130e;border:1px solid #4a3d22;border-radius:10px;color:#f4ecdc">'+
+    f.innerHTML='<div style="max-width:340px;margin:auto"><div class="logo"></div><h1>KINGDOM APP</h1><p style="margin:10px 0">Ingrese con su nombre y contraseña</p>'+
+      '<input id="kh-correo" type="text" placeholder="Nombre" autocapitalize="none" autocorrect="off" autocomplete="username" required style="width:100%;padding:12px;margin:6px 0;background:#17130e;border:1px solid #4a3d22;border-radius:10px;color:#f4ecdc">'+
       '<input id="kh-clave" type="password" placeholder="Contraseña" autocomplete="current-password" required style="width:100%;padding:12px;margin:6px 0;background:#17130e;border:1px solid #4a3d22;border-radius:10px;color:#f4ecdc">'+
       '<button class="oro" type="submit" style="width:100%">Ingresar</button><p id="kh-error" style="color:#ff9d8f;margin-top:10px"></p></div>';
     f.onsubmit=function(e){
       e.preventDefault();
       var err=document.getElementById("kh-error"); err.textContent="Ingresando…";
-      pedir("/auth/v1/token?grant_type=password",{email:document.getElementById("kh-correo").value.trim(),password:document.getElementById("kh-clave").value},null,function(st,d){
-        if(st!==200){ err.textContent=st===0?"Sin internet. Intente otra vez.":"Correo o contraseña incorrectos."; return; }
-        guardarSesion(d);
+      /* Un nombre sin @ es una cuenta del equipo; con @ es la cuenta del administrador. */
+      var quien=document.getElementById("kh-correo").value.trim().toLowerCase(), correo=quien.indexOf("@")>=0?quien:quien+"@kingdomhousepremium.com";
+      pedir("/auth/v1/token?grant_type=password",{email:correo,password:document.getElementById("kh-clave").value},null,function(st,d){
+        if(st!==200){ err.textContent=st===0?"Sin internet. Intente otra vez.":"Nombre o contraseña incorrectos."; return; }
+        guardarSesion(d); localStorage.setItem("kh_sala_usuario",quien);
         rpc("kh_s_estado",{},function(ok){
           if(!ok){ localStorage.removeItem(SES); err.textContent="Esta cuenta no tiene permiso para el servicio."; return; }
           f.parentNode.removeChild(f); refrescar();
@@ -94,7 +96,9 @@ var K = (function(){
         accion("kh_s_marcar",{p_item:it.id,p_estado:estado,p_quien:quien||""}); });
     },
     cerrarMesa:function(mesa){ accion("kh_s_cerrar",{p_mesa:mesa}); },
-    salir:function(){ localStorage.removeItem(SES); location.reload(); },
+    /* Nombre del mesero que inició sesión, si la cuenta es de un mesero. */
+    usuario:function(){ var u=localStorage.getItem("kh_sala_usuario")||""; var m=["Ender","Mapper","Mateo"].filter(function(n){return n.toLowerCase()===u;})[0]; return sesion()&&m?m:null; },
+    salir:function(){ localStorage.removeItem("kh_sala_usuario"); sessionStorage.removeItem("kh_mesero"); localStorage.removeItem(SES); location.reload(); },
     esc:function(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); },
     plata:function(n){ return "$"+Number(n).toFixed(2); },
     nombreMesa:function(id){ return (id.charAt(0)==="E"?"Externa ":"Mesa ")+id.slice(1); }
