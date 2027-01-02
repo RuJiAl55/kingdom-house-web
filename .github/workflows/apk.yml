@@ -1,0 +1,125 @@
+name: APK Kingdom Servicio
+on:
+  push:
+    branches: [main]
+    paths: ["sala*", ".github/workflows/apk.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - name: Armar el proyecto Android
+        run: |
+          set -e
+          mkdir -p apk/app/src/main/java/com/kingdomhouse/servicio apk/app/src/main/assets
+          cat > apk/settings.gradle <<'FIN'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "KingdomServicio"
+          include ":app"
+          FIN
+          cat > apk/build.gradle <<'FIN'
+          plugins { id "com.android.application" version "8.5.2" apply false }
+          FIN
+          cat > apk/app/build.gradle <<'FIN'
+          plugins { id "com.android.application" }
+          android {
+              namespace "com.kingdomhouse.servicio"
+              compileSdk 34
+              defaultConfig { applicationId "com.kingdomhouse.servicio"; minSdk 24; targetSdk 34; versionCode 1; versionName "0.1" }
+          }
+          FIN
+          cat > apk/app/src/main/AndroidManifest.xml <<'FIN'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application android:label="Kingdom Servicio" android:theme="@android:style/Theme.Black.NoTitleBar">
+                  <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          FIN
+          cat > apk/app/src/main/java/com/kingdomhouse/servicio/MainActivity.java <<'FIN'
+          package com.kingdomhouse.servicio;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.Toast;
+          import java.io.OutputStream;
+          import java.net.InetAddress;
+          import java.net.InetSocketAddress;
+          import java.net.Socket;
+          import java.text.Normalizer;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+
+          public class MainActivity extends Activity {
+              private final ExecutorService cola = Executors.newSingleThreadExecutor();
+              private WebView web;
+
+              @Override protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  web = new WebView(this);
+                  web.getSettings().setJavaScriptEnabled(true);
+                  web.getSettings().setDomStorageEnabled(true);
+                  // Solo se navega dentro de las pantallas incluidas en la app: así nadie más usa la impresora.
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                          return !r.getUrl().toString().startsWith("file:///android_asset/");
+                      }
+                  });
+                  web.addJavascriptInterface(new Impresora(), "KHPrinter");
+                  setContentView(web);
+                  web.loadUrl("file:///android_asset/sala.html");
+              }
+
+              @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+
+              private void avisar(final String m) {
+                  runOnUiThread(new Runnable() { public void run() { Toast.makeText(MainActivity.this, m, Toast.LENGTH_LONG).show(); } });
+              }
+
+              class Impresora {
+                  /** Envía texto ESC/POS a una impresora de la red local (puerto 9100). */
+                  @JavascriptInterface public void imprimir(final String ip, final String texto) {
+                      cola.execute(new Runnable() { public void run() {
+                          try (Socket s = new Socket()) {
+                              if (!InetAddress.getByName(ip).isSiteLocalAddress()) { avisar("La IP no es de la red local: " + ip); return; }
+                              s.connect(new InetSocketAddress(ip, 9100), 4000);
+                              OutputStream o = s.getOutputStream();
+                              o.write(new byte[]{27, 64});                       // iniciar
+                              String limpio = Normalizer.normalize(texto.replace('·', '-'), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+                              o.write((limpio + "\n\n\n\n").getBytes("US-ASCII")); // sin tildes, sirve en cualquier impresora
+                              o.write(new byte[]{29, 86, 66, 0});                // cortar
+                              o.flush();
+                          } catch (Exception e) {
+                              avisar("No se pudo imprimir en " + ip + ". Revise que esté encendida y en el mismo wifi.");
+                          }
+                      }});
+                  }
+              }
+          }
+          FIN
+          cp sala.html sala-mesero.html sala-pantalla.html sala.css sala-*.js apk/app/src/main/assets/
+      - name: Compilar
+        run: gradle -p apk assembleDebug
+      - name: Publicar el instalador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp apk/app/build/outputs/apk/debug/app-debug.apk kingdom-servicio.apk
+          gh release create "apk-${{ github.run_number }}" kingdom-servicio.apk --title "Kingdom Servicio (prueba ${{ github.run_number }})" --notes "Versión de prueba para el POS." --latest
