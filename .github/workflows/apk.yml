@@ -42,6 +42,8 @@ jobs:
           cat > apk/app/src/main/AndroidManifest.xml <<'FIN'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+              <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
               <application android:label="Kingdom App" android:icon="@mipmap/ic_launcher" android:theme="@style/Kingdom">
                   <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
                       <intent-filter>
@@ -55,7 +57,14 @@ jobs:
           cat > apk/app/src/main/java/com/kingdomhouse/servicio/MainActivity.java <<'FIN'
           package com.kingdomhouse.servicio;
 
+          import android.Manifest;
           import android.app.Activity;
+          import android.bluetooth.BluetoothAdapter;
+          import android.bluetooth.BluetoothDevice;
+          import android.bluetooth.BluetoothManager;
+          import android.bluetooth.BluetoothSocket;
+          import android.content.pm.PackageManager;
+          import android.os.Build;
           import android.os.Bundle;
           import android.webkit.JavascriptInterface;
           import android.webkit.WebResourceRequest;
@@ -67,6 +76,7 @@ jobs:
           import java.net.InetSocketAddress;
           import java.net.Socket;
           import java.text.Normalizer;
+          import java.util.UUID;
           import java.util.concurrent.ExecutorService;
           import java.util.concurrent.Executors;
 
@@ -88,6 +98,18 @@ jobs:
                   web.addJavascriptInterface(new Impresora(), "KHPrinter");
                   setContentView(web);
                   web.loadUrl("file:///android_asset/sala.html");
+                  pedirPermiso();
+              }
+
+              /** Android 12 o superior pide permiso para usar la impresora interna (se conecta por Bluetooth interno). */
+              private boolean pedirPermiso() {
+                  if (Build.VERSION.SDK_INT < 31 || checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) return true;
+                  requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 1);
+                  return false;
+              }
+
+              private static byte[] limpiar(String texto) throws Exception {
+                  return (Normalizer.normalize(texto.replace('·', '-'), Normalizer.Form.NFD).replaceAll("\\p{M}", "") + "\n\n\n\n").getBytes("US-ASCII");
               }
 
               @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
@@ -97,6 +119,35 @@ jobs:
               }
 
               class Impresora {
+                  /** Imprime en la impresora del propio POS SUNMI, que Android ve como "InnerPrinter". */
+                  @JavascriptInterface public void imprimirPos(final String texto) {
+                      runOnUiThread(new Runnable() { public void run() {
+                          if (!pedirPermiso()) { avisar("Permita el acceso y toque imprimir otra vez."); return; }
+                          cola.execute(new Runnable() { public void run() {
+                              BluetoothSocket s = null;
+                              try {
+                                  BluetoothAdapter a = ((BluetoothManager) getSystemService(BLUETOOTH_SERVICE)).getAdapter();
+                                  if (a == null || !a.isEnabled()) { avisar("Active el Bluetooth del POS para imprimir."); return; }
+                                  BluetoothDevice interna = null;
+                                  for (BluetoothDevice d : a.getBondedDevices())
+                                      if ("InnerPrinter".equals(d.getName()) || "00:11:22:33:44:55".equals(d.getAddress())) interna = d;
+                                  if (interna == null) { avisar("Este equipo no muestra una impresora interna."); return; }
+                                  s = interna.createRfcommSocketToServiceRecord(UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"));
+                                  s.connect();
+                                  OutputStream o = s.getOutputStream();
+                                  o.write(new byte[]{27, 64});
+                                  o.write(limpiar(texto));
+                                  o.flush();
+                                  Thread.sleep(600);
+                              } catch (Exception e) {
+                                  avisar("No se pudo imprimir en el POS. Revise el papel y el Bluetooth.");
+                              } finally {
+                                  try { if (s != null) s.close(); } catch (Exception ignorado) { }
+                              }
+                          }});
+                      }});
+                  }
+
                   /** Envía texto ESC/POS a una impresora de la red local (puerto 9100). */
                   @JavascriptInterface public void imprimir(final String ip, final String texto) {
                       cola.execute(new Runnable() { public void run() {
