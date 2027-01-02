@@ -1,0 +1,7 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0b09;color:#f4ecdc;font-family:system-ui,-apple-system,Roboto,sans-serif}
+h1,h2{color:#e3b64c;font-weight:700}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:#221d16;border:1px solid #4a3d22;border-radius:10px;padding:12px}
+.oro{background:#e3b64c;color:#16120c;border-color:#e3b64c;font-weight:700}
+.aviso{background:#3a2c0c;color:#ffd97a;text-align:center;font-size:12px;padding:4px}

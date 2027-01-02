@@ -1,0 +1,68 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kingdom · Pantalla</title>
+<link rel="stylesheet" href="sala.css">
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid #4a3d22}
+header h1{font-size:24px;flex:1}header button{padding:8px 12px}
+.quien.oro{background:#e3b64c}
+#cuerpo{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start}
+#tarjetas{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:flex-start;align-items:flex-start;padding:8px}
+.c{width:300px;margin:8px;border:3px solid #3f8f52;border-radius:12px;background:#17130e;padding:10px}
+.c.am{border-color:#e3b64c}.c.ro{border-color:#e0493b;background:#2a100d}
+.c h2{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;font-size:24px;color:#f4ecdc}
+.it{display:block;width:100%;text-align:left;font-size:19px;margin-top:6px}
+.it small{display:block;color:#ffd97a}.preparando{border-color:#e3b64c}.listo{background:#1f5a2c}
+aside{width:320px;padding:16px;border-left:1px solid #4a3d22}
+.r{border:1px solid #4a3d22;border-radius:10px;padding:10px;margin-top:10px;font-size:17px}
+.r b{color:#e3b64c}.debe{color:#ff9d8f}
+@media (max-width:800px){#cuerpo{display:block}aside{width:auto;border:0}.c{width:100%}}
+</style>
+<body><div class="aviso">PRUEBA EN VIVO</div>
+<header><h1 id="titulo"></h1><span id="equipo"></span><button id="sonido">Activar sonido</button><span id="reloj" style="font-size:24px"></span></header>
+<div id="cuerpo"><div id="tarjetas"></div><aside id="res"></aside></div>
+<script src="sala-datos.js"></script>
+<script>
+var AREA=location.search.indexOf("area=barra")>=0?"barra":"cocina";
+var quien="", audio=null, vistos=null;
+var $=function(i){return document.getElementById(i);};
+$("titulo").textContent=AREA==="barra"?"Barra · pedidos":"Cocina · pedidos";
+function equipo(){ if(AREA!=="cocina") return; $("equipo").innerHTML=K.COCINA.map(function(n){return '<button class="quien'+(n===quien?" oro":"")+'" data-q="'+n+'">'+n+'</button> ';}).join(""); }
+function sonar(){ if(!audio) return; var o=audio.createOscillator(), g=audio.createGain(); o.frequency.value=880; g.gain.value=0.3; o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime+0.4); }
+function pintar(){
+  var d=K.leer(), ahora=K.ahora(), ids=[], h="";
+  d.comandas.forEach(function(c){
+    var mios=[], abiertos=0;
+    c.items.forEach(function(it,n){ if(it.area!==AREA||it.estado==="entregado"||it.estado==="anulado") return; mios.push({it:it,n:n}); if(it.estado!=="listo") abiertos++; });
+    if(!mios.length||c.cerrada) return;
+    ids.push(c.id);
+    var fin=ahora; if(!abiertos){ fin=0; mios.forEach(function(x){ if(x.it.listo>fin) fin=x.it.listo; }); }
+    var s=Math.max(0,Math.floor((fin-c.creada)/1000)), min=Math.floor(s/60), seg=s%60;
+    h+='<div class="c'+(abiertos&&min>=15?" ro":abiertos&&min>=8?" am":"")+'"><h2><span>'+K.nombreMesa(c.mesa)+'</span><span>'+min+":"+(seg<10?"0":"")+seg+'</span></h2><div>Pedido '+c.id+" · "+K.esc(c.mesero)+(abiertos?"":" · LISTO")+"</div>";
+    mios.forEach(function(x){
+      var it=x.it, sig=it.estado==="pendiente"?"preparando":"listo";
+      h+='<button class="it '+it.estado+'" data-c="'+c.id+'" data-i="'+x.n+'" data-sig="'+sig+'">'+it.cant+" × "+K.esc(it.nombre)+"<small>"+K.esc(it.nota)+(it.nota?" · ":"")+it.estado+(it.por?" · "+K.esc(it.por):"")+"</small></button>";
+    });
+    h+="</div>";
+  });
+  $("tarjetas").innerHTML=h||'<p style="margin:30px;font-size:22px">Sin pedidos pendientes.</p>';
+  reservas(d.reservas||[]);
+  if(vistos!==null&&ids.some(function(i){return vistos.indexOf(i)<0;})) sonar();
+  vistos=ids;
+  var f=new Date(); $("reloj").textContent=("0"+f.getHours()).slice(-2)+":"+("0"+f.getMinutes()).slice(-2);
+}
+var firmaRes=null;
+function reservas(lista){
+  var h="<h2>Reservas de hoy</h2>"+(lista.length?lista.map(function(r){
+    var debe=Math.max(0,r.total-r.pagado);
+    return '<div class="r"><b>'+K.esc(r.hora||"sin hora")+"</b> · "+(r.pax||"?")+" personas"+(r.estado==="por_cerrar"?" · POR CONFIRMAR":"")+"<br>"+K.esc(r.cliente)+"<br>"+(r.mesa?"Mesa "+K.esc(r.mesa):"Sin mesa asignada")+"<br>Abono $"+r.pagado+' · <span class="'+(debe?"debe":"")+'">Saldo $'+debe+"</span></div>";
+  }).join(""):"<p style='margin-top:10px'>No hay reservas registradas para hoy.</p>");
+  if(h!==firmaRes){ firmaRes=h; $("res").innerHTML=h; }
+}
+document.addEventListener("click",function(e){
+  var b=e.target; while(b&&b.tagName!=="BUTTON") b=b.parentNode; if(!b) return;
+  if(b.id==="sonido"){ var A=window.AudioContext||window.webkitAudioContext; if(A){ audio=new A(); sonar(); b.textContent="Sonido activo"; } return; }
+  var q=b.getAttribute("data-q"); if(q){ quien=q; equipo(); return; }
+  var c=b.getAttribute("data-c");
+  if(c&&b.className.indexOf("listo")<0){ K.marcar(+c,+b.getAttribute("data-i"),b.getAttribute("data-sig"),quien); }
+});
+equipo(); pintar(); setInterval(pintar,1000); K.alCambiar(pintar);
+</script></body></html>
