@@ -45,7 +45,7 @@ function pintar(){
     h+='<h2>Ticket</h2><div class="cats">'+T.IMPRESORAS.map(function(p){return '<button data-imp="'+p.id+'" class="'+(p.id===imp?"oro":"")+'">'+p.nombre+'</button>';}).join("")+'</div>';
     var sel=T.IMPRESORAS.filter(function(p){return p.id===imp;})[0];
     var txt=T.armar(sel,mesa,yo,[].concat.apply([],cs.map(function(c){return c.items;})));
-    h+=txt?'<pre>'+esc(txt)+'</pre>'+(window.KHPrinter&&sel.area?'<button class="plato" data-a="imprimir">Imprimir en '+sel.nombre+'</button>':'<small>Vista previa. Se imprime desde la aplicación Android'+(sel.area?'':' (impresora del POS pendiente)')+'.</small>'):'<small>No hay nada de esta mesa para esa impresora.</small>';
+    h+=txt?'<pre>'+esc(txt)+'</pre>'+(window.KHPrinter&&(sel.area||window.KHPrinter.imprimirPos)?'<button class="plato oro" data-a="imprimir">Imprimir en '+sel.nombre+'</button>':'<small>Vista previa. Se imprime desde la aplicación Android actualizada.</small>'):'<small>No hay nada de esta mesa para esa impresora.</small>';
   }
   h+='<h2>Agregar</h2><input id="q" placeholder="Buscar plato o bebida" value="'+esc(buscar)+'"><div class="cats">'+MENU.cats.map(function(c){return '<button data-cat="'+c.id+'" class="'+(c.id===cat&&!buscar?"oro":"")+'">'+esc(c.name)+'</button>';}).join("")+'</div><div id="lista">'+lista()+'</div>';
   if(carro.length){
@@ -73,6 +73,7 @@ function salon(){
       return '<button data-mesa="'+x.id+'" class="'+(listos?"lista":cs.length?"ocupada":"")+'">'+x.num+'<small>'+(listos?listos+" listo(s)":cs.length?"ocupada":"libre")+'</small></button>';
     }).join("")+"</div>";
   });
+  h+='<h2>Impresora del POS</h2><button class="plato'+(T.enPos()?" oro":"")+'" data-a="enpos">Imprimir comandas en este POS: '+(T.enPos()?"SÍ":"NO")+'</button>';
   h+='<h2>Impresoras (dirección IP)</h2>'+T.IMPRESORAS.filter(function(p){return p.area;}).map(function(p){return '<label>'+p.nombre+'<input data-ip="'+p.id+'" inputmode="decimal" placeholder="192.168.x.x" value="'+esc(T.ip(p.id))+'"></label>';}).join("");
   m.innerHTML=h;
 }
@@ -99,7 +100,8 @@ document.addEventListener("click",function(e){
   else if(d.a==="volver"){ mesa=null; carro=[]; }
   else if(d.a==="salir"){ if(K.usuario()){ K.salir(); return; } yo=null; sessionStorage.removeItem("kh_mesero"); }
   else if(d.a==="enviar"){ if(enviando) return; enviando=true; b.textContent="Enviando…"; envio=envio||K.ref(); var m0=mesa, c0=carro.slice(); K.enviar(envio,m0,yo,c0,function(ok){ enviando=false; if(ok){ envio=null; T.comandas(m0,yo,c0); carro=[]; if(mesa===m0) mesa=null; pintar(); } else b.textContent="No se envió. Toque para reintentar"; }); return; }
-  else if(d.a==="imprimir"){ var p=T.IMPRESORAS.filter(function(x){return x.id===imp;})[0]; if(!T.imprimir(p,document.querySelector("pre").textContent)) b.textContent="Falta la IP de esta impresora"; return; }
+  else if(d.a==="enpos") T.enPos(!T.enPos());
+  else if(d.a==="imprimir"){ var p=T.IMPRESORAS.filter(function(x){return x.id===imp;})[0]; if(!T.imprimir(p,document.querySelector("pre").textContent)) b.textContent=p.id==="pos"?"Actualice la aplicación para imprimir":"Falta la IP de esta impresora"; return; }
   else if(d.a==="cerrar"){ if(b.textContent!=="Toque otra vez para liberar"){ b.textContent="Toque otra vez para liberar"; return; } K.cerrarMesa(mesa); mesa=null; carro=[]; }
   else return;
   pintar();

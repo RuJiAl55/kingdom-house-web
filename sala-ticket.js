@@ -26,10 +26,13 @@ var T=(function(){
 /* Impresión: solo funciona dentro de la app Android (window.KHPrinter). La IP se guarda en cada equipo. */
 T.ip=function(id,v){ if(v!==undefined) localStorage.setItem("kh_ip_"+id,v.trim()); var g=localStorage.getItem("kh_ip_"+id); return g||""; };
 T.imprimir=function(imp,texto){
+  if(imp.id==="pos"){ if(!texto||!window.KHPrinter||!window.KHPrinter.imprimirPos) return false; window.KHPrinter.imprimirPos(texto); return true; }
   var ip=T.ip(imp.id);
   if(!texto||!window.KHPrinter||!ip) return false;
   window.KHPrinter.imprimir(ip,texto); return true;
 };
+T.enPos=function(v){ if(v!==undefined) localStorage.setItem("kh_pos_comandas",v?"1":""); return localStorage.getItem("kh_pos_comandas")==="1"; };
 T.comandas=function(mesa,mesero,items){
+  if(T.enPos()) ["cocina","barra"].forEach(function(a){ T.imprimir({id:"pos"},T.armar({col:32,area:a},mesa,mesero,items)); });
   T.IMPRESORAS.forEach(function(p){ if(p.area) T.imprimir(p,T.armar(p,mesa,mesero,items)); });
 };
