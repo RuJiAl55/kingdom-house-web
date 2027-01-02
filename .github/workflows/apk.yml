@@ -1,4 +1,4 @@
-name: APK Kingdom Servicio
+name: APK Kingdom App
 on:
   push:
     branches: [main]
@@ -15,14 +15,16 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.7" }
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: kingdom-firma-v1 }
       - name: Armar el proyecto Android
         run: |
           set -e
-          mkdir -p apk/app/src/main/java/com/kingdomhouse/servicio apk/app/src/main/assets
+          mkdir -p apk apk/app apk/app/src/main apk/app/src/main/assets apk/app/src/main/java/com/kingdomhouse/servicio apk/app/src/main/res/drawable apk/app/src/main/res/mipmap-anydpi-v26 apk/app/src/main/res/values ~/.android
           cat > apk/settings.gradle <<'FIN'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-          rootProject.name = "KingdomServicio"
+          rootProject.name = "KingdomApp"
           include ":app"
           FIN
           cat > apk/build.gradle <<'FIN'
@@ -33,13 +35,14 @@ jobs:
           android {
               namespace "com.kingdomhouse.servicio"
               compileSdk 34
-              defaultConfig { applicationId "com.kingdomhouse.servicio"; minSdk 24; targetSdk 34; versionCode 1; versionName "0.1" }
+              defaultConfig { applicationId "com.kingdomhouse.app"; minSdk 26; targetSdk 34; versionCode 1; versionName "1.0" }
+              signingConfigs { debug { storeFile file(System.getProperty("user.home") + "/.android/debug.keystore") } }
           }
           FIN
           cat > apk/app/src/main/AndroidManifest.xml <<'FIN'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
-              <application android:label="Kingdom Servicio" android:theme="@android:style/Theme.Black.NoTitleBar">
+              <application android:label="Kingdom App" android:icon="@mipmap/ic_launcher" android:theme="@style/Kingdom">
                   <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
@@ -114,12 +117,36 @@ jobs:
               }
           }
           FIN
+          cat > apk/app/src/main/res/drawable/ic_k.xml <<'FIN'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:pathData="M54,21.5 a32.5,32.5 0 1,1 -0.1,0 Z" android:strokeWidth="1.6"><aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="28" android:startY="24" android:endX="80" android:endY="84" android:startColor="#FFF0B8" android:centerColor="#D9A93F" android:endColor="#9C7122"/></aapt:attr></path>
+            <path android:pathData="M41,39 L39,28.5 L47,33.5 L54,25 L61,33.5 L69,28.5 L67,39 Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="28" android:startY="24" android:endX="80" android:endY="84" android:startColor="#FFF0B8" android:centerColor="#D9A93F" android:endColor="#9C7122"/></aapt:attr></path>
+            <path android:pathData="M42,43 h11 v2 h-2.5 v28 h2.5 v2 h-11 v-2 h2.5 v-28 h-2.5 Z M49.5,59 L62,45 h-3.5 v-2 h12 v2 h-3.5 L56,60 Z M52,57 L58,53.5 L68.5,73 h2.5 v2 h-15 v-2 h3.5 L51,61 Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="28" android:startY="24" android:endX="80" android:endY="84" android:startColor="#FFF0B8" android:centerColor="#D9A93F" android:endColor="#9C7122"/></aapt:attr></path>
+          </vector>
+          FIN
+          cat > apk/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'FIN'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/fondo"/>
+            <foreground android:drawable="@drawable/ic_k"/>
+          </adaptive-icon>
+          FIN
+          cat > apk/app/src/main/res/values/estilo.xml <<'FIN'
+          <resources>
+            <color name="fondo">#0B0907</color>
+            <style name="Kingdom" parent="android:Theme.Material.NoActionBar">
+              <item name="android:windowBackground">@color/fondo</item>
+              <item name="android:statusBarColor">@color/fondo</item>
+              <item name="android:navigationBarColor">@color/fondo</item>
+            </style>
+          </resources>
+          FIN
           cp sala.html sala-mesero.html sala-pantalla.html sala.css sala-*.js apk/app/src/main/assets/
+          test -f ~/.android/debug.keystore || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - name: Compilar
         run: gradle -p apk assembleDebug
       - name: Publicar el instalador
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp apk/app/build/outputs/apk/debug/app-debug.apk kingdom-servicio.apk
-          gh release create "apk-${{ github.run_number }}" kingdom-servicio.apk --title "Kingdom Servicio (prueba ${{ github.run_number }})" --notes "Versión de prueba para el POS." --latest
+          cp apk/app/build/outputs/apk/debug/app-debug.apk kingdom-app.apk
+          gh release create "apk-${{ github.run_number }}" kingdom-app.apk --title "Kingdom App (prueba ${{ github.run_number }})" --notes "Versión de prueba para el POS." --latest
