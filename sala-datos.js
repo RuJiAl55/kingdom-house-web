@@ -44,8 +44,8 @@ var K = (function(){
   function entrar(){
     if(document.getElementById("kh-entrar")) return;
     var f=document.createElement("form"); f.id="kh-entrar";
-    f.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;background:#0d0b09;padding:40px 20px;text-align:center";
-    f.innerHTML='<div style="max-width:340px;margin:auto"><h1>Kingdom House</h1><p style="margin:10px 0">Ingrese con la cuenta del panel de reservaciones</p>'+
+    f.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;background:#0b0907;overflow:auto;padding:40px 20px;text-align:center";
+    f.innerHTML='<div style="max-width:340px;margin:auto"><div class="logo"></div><h1>KINGDOM APP</h1><p style="margin:10px 0">Ingrese con la cuenta del panel de reservaciones</p>'+
       '<input id="kh-correo" type="email" placeholder="Correo" autocomplete="username" required style="width:100%;padding:12px;margin:6px 0;background:#17130e;border:1px solid #4a3d22;border-radius:10px;color:#f4ecdc">'+
       '<input id="kh-clave" type="password" placeholder="Contraseña" autocomplete="current-password" required style="width:100%;padding:12px;margin:6px 0;background:#17130e;border:1px solid #4a3d22;border-radius:10px;color:#f4ecdc">'+
       '<button class="oro" type="submit" style="width:100%">Ingresar</button><p id="kh-error" style="color:#ff9d8f;margin-top:10px"></p></div>';

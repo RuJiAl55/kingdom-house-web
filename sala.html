@@ -1,8 +1,11 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kingdom · Servicio</title>
-<link rel="stylesheet" href="sala.css"><body><div class="aviso">VERSIÓN DE PRUEBA EN VIVO · no cobra ni emite nota de venta</div>
-<div style="max-width:420px;margin:40px auto;padding:16px;display:grid;gap:12px;text-align:center">
-<h1>Kingdom House</h1>
-<a href="sala-mesero.html"><button class="oro" style="width:100%">Meseros</button></a>
-<a href="sala-pantalla.html"><button style="width:100%">Pantalla de cocina</button></a>
-<a href="sala-pantalla.html?area=barra"><button style="width:100%">Pantalla de barra</button></a>
-</div></body></html>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kingdom App</title>
+<link rel="stylesheet" href="sala.css"><body><div style="max-width:400px;margin:auto;padding:38px 22px;display:grid;gap:14px;text-align:center">
+<div class="logo"></div>
+<h1 style="font-size:32px;letter-spacing:3px">KINGDOM APP</h1>
+<p style="color:#b9a574;letter-spacing:5px;font-size:11px;margin-bottom:18px">KINGDOM HOUSE · PREMIUM</p>
+<a href="sala-mesero.html"><button class="oro" style="width:100%;padding:18px">Meseros</button></a>
+<a href="sala-pantalla.html"><button style="width:100%;padding:18px">Pantalla de cocina</button></a>
+<a href="sala-pantalla.html?area=barra"><button style="width:100%;padding:18px">Pantalla de barra</button></a>
+<button id="salir" style="border:0;background:none;box-shadow:none;color:#8d7a50;font-size:13px">Cerrar sesión</button>
+<div class="aviso">Versión de prueba · no cobra ni emite nota de venta</div>
+</div><script src="sala-datos.js"></script><script>document.getElementById("salir").onclick=K.salir;</script></body></html>
